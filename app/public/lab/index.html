@@ -719,7 +719,8 @@ canvas { display: block; width: 100%; height: 100%; }
 .gl-lth button { min-height: 34px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff; font-weight: 800; font-size: 13px; }
 .gl-lcode { font-size: 22px; letter-spacing: .14em; color: #2de2e6; text-shadow: 0 0 12px rgba(45,226,230,.45); }
 .gl-lt small { display: block; color: #b8b0d8; font-size: 12px; line-height: 1.35; }
-.gl-lt .sf-net { margin: 0; }
+.gl-lt .sf-net { margin: 0; font-size: 12.5px; line-height: 1.35; font-weight: 700; color: #ffb27a; }
+.gl-lt .sf-net.ok { color: #6fe0a6; }
 .gl-ltot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #b8b0d8; }
 .gl-ltot .gl-seg { gap: 4px; } .gl-ltot .gl-seg button { min-width: 32px; min-height: 30px; padding: 0 6px; font-size: 13px; border-radius: 9px; }
 .gl-b b { font: inherit; }
@@ -5981,7 +5982,7 @@ function relayJoin(topic, onMsg, onState) {
     if (!d || !d.t || !NET) return;
     if (d.t === 'hi') {
       if (!NET.host || G) return;
-      if (d.v !== GLV) { if (performance.now() - (NET.vT || 0) > 5000) { NET.vT = performance.now(); toast('Кто-то зашёл со старой версией игры. Пусть обновит страницу'); } return; }
+      if (d.v !== GLV) { NET.stale = performance.now(); if (performance.now() - (NET.vT || 0) > 5000) { NET.vT = performance.now(); toast('Кто-то зашёл со старой версией игры. Пусть обновит страницу'); } paintNet(); return; }
       const id = String(d.id || '').slice(0, 12); if (!id || id === myId) return;
       let m = NET.members.get(id);
       if (!m) { if (NET.members.size >= 10) return; m = { id, col: null }; NET.members.set(id, m); snd.tap(); }
@@ -5992,7 +5993,7 @@ function relayJoin(topic, onMsg, onState) {
       if (NET.total < NET.members.size) NET.total = NET.members.size;
       paintLobby(); return;
     }
-    if (d.t === 'lobby') { if (NET.host || G) return; if (d.v !== GLV) { if (performance.now() - (NET.vT || 0) > 5000) { NET.vT = performance.now(); toast('У создателя комнаты другая версия игры. Обнови страницу и зайди снова'); } return; } NET.list = Array.isArray(d.list) ? d.list : []; NET.total = d.total; NET.seenL = performance.now(); paintLobby(); return; }
+    if (d.t === 'lobby') { if (NET.host || G) return; if (d.v !== GLV) { NET.stale = performance.now(); if (performance.now() - (NET.vT || 0) > 5000) { NET.vT = performance.now(); toast('У создателя комнаты другая версия игры. Обнови страницу и зайди снова'); } paintNet(); return; } NET.list = Array.isArray(d.list) ? d.list : []; NET.total = d.total; NET.seenL = performance.now(); paintLobby(); return; }
     if (d.t === 'start') { if (NET.host || G || d.v !== GLV || !Array.isArray(d.ps) || !d.ps.some((p) => p.id === myId)) return; clearInterval(lobbyT); startGame(d); return; }
     if (d.t === 'relobby') { if (NET.host) return; stopGame(); scrWait(); return; }
     if (d.t === 'lp') { if (G || !L || d.v !== GLV || d.id === myId) return; const x = clamp(+d.x || 0, 0, LW), y = clamp(+d.y || 0, 0, LH); const q = L.pos[d.id] || (L.pos[d.id] = { x, y }); q.tx = x; q.ty = y; q.dir = d.d < 0 ? -1 : 1; return; }
@@ -6015,7 +6016,7 @@ function relayJoin(topic, onMsg, onState) {
   function netOpen(code, host) {
     netClose();
     myId = Math.random().toString(36).slice(2, 10);
-    NET = { host, code, members: new Map(), list: [], total: opts.total, up: 0, seenL: 0, started: false };
+    NET = { host, code, members: new Map(), list: [], total: opts.total, up: 0, seenL: 0, started: false, t0: performance.now(), stale: 0 };
     if (host) NET.members.set(myId, { id: myId, nick: opts.nick, col: opts.col, kind: opts.kind, seen: Infinity });
     link = relayJoin('eho-proekt/glitch/' + code, onNet, (n) => { if (NET) { NET.up = n; paintNet(); } });
     lobbyStart();
@@ -6033,9 +6034,15 @@ function relayJoin(topic, onMsg, onState) {
   }
   function paintNet() {
     const el = $('#gl-net'); if (!el || !NET) return;
-    const inRoom = !NET.host && performance.now() - NET.seenL < 6000 && NET.seenL;
-    el.className = 'sf-net ' + (NET.up ? (NET.host || inRoom ? 'ok' : '') : 'bad');
-    el.textContent = !NET.up ? 'Ищем связь… Нужен интернет' : NET.host ? 'Связь есть. Друзья могут входить' : inRoom ? 'Ты в комнате. Ждём, когда ведущий начнёт' : 'Ищем комнату с таким кодом…';
+    const now = performance.now(), inRoom = !NET.host && now - NET.seenL < 6000 && NET.seenL, stale = NET.stale && now - NET.stale < 25000;
+    let txt, cls = '';
+    if (!NET.up) txt = 'Ищем связь… Нужен интернет. Если долго не появляется, попробуй мобильный интернет вместо Wi-Fi или наоборот';
+    else if (stale) txt = NET.host ? 'Кто-то зашёл со старой версией игры. Пусть закроет страницу и откроет echo-play.ru заново' : 'У создателя комнаты другая версия игры. Закрой страницу и открой echo-play.ru заново';
+    else if (NET.host) { txt = 'Связь есть. Друзья могут входить'; cls = 'ok'; if (now - NET.t0 > 20000 && lobbyList().length < 2) txt += '. Друга не видно: проверь код и что у вас обоих свежая версия игры'; }
+    else if (inRoom) { txt = 'Ты в комнате. Ждём, когда создатель начнёт'; cls = 'ok'; }
+    else txt = now - NET.t0 > 15000 ? 'Комнату с таким кодом не видно. Проверь код и что у создателя открыта свежая версия игры' : 'Ищем комнату с таким кодом…';
+    if (NET.up) txt += ` (связь: ${NET.up} из ${RELAYS.length}, версия игры ${GLV})`;
+    el.className = 'sf-net ' + cls; el.textContent = txt;
   }
   function paintLobby() {
     const list = lobbyList(), total = NET ? NET.total : opts.total;
