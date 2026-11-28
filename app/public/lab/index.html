@@ -1,6 +1,8 @@
 <!doctype html>
+<!-- Проект «Эхо», мини-игры. © 2026 Лиана Валеева (Liana Valeeva). Все права защищены. -->
 <html lang="ru">
 <head>
+<meta name="author" content="Лиана Валеева">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Эхо: игры</title>
@@ -463,6 +465,9 @@ canvas { display: block; width: 100%; height: 100%; }
 .sf-prof p { margin: 4px 0 0; padding: 8px 10px; border-radius: 12px 12px 12px 4px; background: var(--surface-2); color: var(--ink); font-size: 15px; line-height: 1.35; }
 .sf-syms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: auto; }
 .sf-sym { aspect-ratio: 1; border-radius: 16px; background: #0f1719; border: 1.5px solid #3c4d53; display: grid; place-items: center; }
+.sf-pws { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.sf-pw { min-height: 46px; border-radius: 12px; background: #0f1719; border: 1.5px solid #3c4d53; padding: 0 14px; font: 700 16px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .03em; color: var(--ink); text-align: left; word-break: break-all; }
+.sf-pw:active { border-color: var(--accent); }
 .sf-sym svg, .sf-shape svg { width: 38px; height: 38px; fill: var(--soft); }
 .sf-peek { flex: none; min-height: 44px; border-radius: 14px; background: #e9dcc0; color: #33271a; font-weight: 800; font-size: 14.5px; }
 /* Справочник: бумажная папка */
@@ -3809,6 +3814,7 @@ function relayJoin(topic, onMsg, onState) {
   const me = Math.random().toString(36).slice(2, 10), seen = new Set(), socks = [];
   const enc = new TextEncoder(), dec = new TextDecoder();
   let n = 0, closed = false, up = 0;
+  const states = {}; // какие серверы сейчас на связи: для понятной диагностики
   const str = (t) => { const b = enc.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
   const pkt = (type, body) => { const len = []; let x = body.length; do { let d = x % 128; x = x / 128 | 0; if (x) d |= 128; len.push(d); } while (x); return new Uint8Array([type, ...len, ...body]); };
   function open(url) {
@@ -3826,7 +3832,7 @@ function relayJoin(topic, onMsg, onState) {
         if (buf.length < i + len) return;
         const type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len);
         if (type === 2) { if (body[1] === 0) ws.send(pkt(0x82, [0, 1, ...str(topic), 0])); }
-        else if (type === 9) { s.ok = true; up++; onState && onState(up); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 30000); }
+        else if (type === 9) { s.ok = true; states[url] = true; up++; onState && onState(up); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 30000); }
         else if (type === 3) {
           const tl = body[0] << 8 | body[1];
           try { const o = JSON.parse(dec.decode(body.subarray(2 + tl))); if (o && o.f !== me && !seen.has(o.f + ':' + o.n)) { seen.add(o.f + ':' + o.n); onMsg(o.d, o.f); } } catch (e) {}
@@ -3834,7 +3840,7 @@ function relayJoin(topic, onMsg, onState) {
       }
     };
     const drop = () => {
-      if (s.gone) return; s.gone = true; clearInterval(ping);
+      if (s.gone) return; s.gone = true; clearInterval(ping); states[url] = false;
       if (s.ok) { s.ok = false; up--; onState && onState(up); }
       const k = socks.indexOf(s); if (k >= 0) socks.splice(k, 1);
       if (!closed) setTimeout(() => { if (!closed) open(url); }, 3000);
@@ -3844,6 +3850,8 @@ function relayJoin(topic, onMsg, onState) {
   RELAYS.forEach(open);
   return {
     get up() { return up; },
+    /** Список «сервер → есть связь», например [['emqx', true], ['hivemq', false]] */
+    get servers() { return RELAYS.map((u) => { const p = new URL(u).hostname.split('.'); return [p[p.length - 2], !!states[u]]; }); },
     send(d) { const p = pkt(0x30, [...str(topic), ...enc.encode(JSON.stringify({ f: me, n: ++n, d }))]); socks.forEach((s) => { if (s.ok) try { s.ws.send(p); } catch (e) {} }); },
     close() { closed = true; socks.slice().forEach((s) => { try { s.ws.close(); } catch (e) {} }); },
   };
@@ -3858,17 +3866,30 @@ function relayJoin(topic, onMsg, onState) {
   const COND = { code: 'просят код или пароль', rush: 'торопят («срочно», «осталось 5 минут»)', prize: 'обещают приз или подарок', money: 'просят деньги' };
   const MSGS = [
     { f: 'Служба поддержки', t: 'Назови код из СМС, чтобы мы защитили твой аккаунт.', k: ['code'] },
-    { f: 'Неизвестный номер', t: 'Срочно! У тебя 5 минут, иначе аккаунт удалят. Пришли пароль.', k: ['code', 'rush'] },
+    { f: 'Неизвестный номер', t: 'Срочно! У тебя 5 минут, иначе аккаунт удалят. Ответь прямо сейчас.', k: ['rush'] },
     { f: 'Розыгрыш призов', t: 'Поздравляем, ты выиграл наушники! Забери приз по ссылке.', k: ['prize'] },
-    { f: 'Розыгрыш призов', t: 'Ты выиграл телефон! Осталось 10 минут. Оплати доставку 200 рублей.', k: ['prize', 'rush', 'money'] },
+    { f: 'Розыгрыш призов', t: 'Ты выиграл новый телефон! Напиши нам, чтобы его забрать.', k: ['prize'] },
     { f: 'Новый знакомый', t: 'Привет! Скинь 300 рублей на карту, завтра верну.', k: ['money'] },
     { f: 'Бабушка', t: 'Зайди после школы, я испекла пирог.', k: [] },
     { f: 'Классный чат', t: 'Завтра первым уроком физкультура, не забудьте форму.', k: [] },
-    { f: 'Магазин скинов', t: 'Только сегодня! Через час скидка сгорит. Переведи 150 рублей.', k: ['rush', 'money'] },
-    { f: 'Админ сервера', t: 'Дарим 1000 монет! Чтобы получить, введи пароль от аккаунта.', k: ['prize', 'code'] },
+    { f: 'Магазин скинов', t: 'Скидка 50% на скины. Переведи 150 рублей на карту.', k: ['money'] },
+    { f: 'Админ сервера', t: 'У нас проверка аккаунтов. Напиши свой пароль от аккаунта.', k: ['code'] },
     { f: 'Неизвестный номер', t: 'Быстрее, времени нет! Перейди по ссылке прямо сейчас.', k: ['rush'] },
     { f: 'Мама', t: 'Купи хлеб по дороге домой, пожалуйста.', k: [] },
     { f: 'Курьер', t: 'Посылка ждёт. Переведи 99 рублей за хранение.', k: ['money'] },
+    { f: 'Друг из игры', t: 'Я потерял свой аккаунт. Можно зайти с твоего? Скажи логин и пароль.', k: ['code'] },
+    { f: 'Банк', t: 'Подозрительная операция по карте. Назови код из СМС, чтобы её отменить.', k: ['code'] },
+    { f: 'Конкурс блогера', t: 'Ты в финале! Победителю достанется игровая приставка.', k: ['prize'] },
+    { f: 'Лотерея', t: 'Вы выиграли подарочную карту на 5000 рублей!', k: ['prize'] },
+    { f: 'Незнакомец', t: 'Одолжи 200 рублей до завтра, я из параллельного класса.', k: ['money'] },
+    { f: 'Реклама', t: 'Заработай на донатах: вложи 500 рублей и получи 5000.', k: ['money'] },
+    { f: 'Аккаунт', t: 'Ваш аккаунт будет заблокирован через 10 минут!', k: ['rush'] },
+    { f: 'Неизвестный номер', t: 'Ответь немедленно, это очень важно!', k: ['rush'] },
+    { f: 'Учитель', t: 'Не забудьте принести тетради на урок литературы.', k: [] },
+    { f: 'Папа', t: 'Заберу тебя из школы в пять, будь у входа.', k: [] },
+    { f: 'Друг Миша', t: 'Идём завтра в кино? Сеанс в шесть.', k: [] },
+    { f: 'Кружок', t: 'Занятие по робототехнике перенесли на четверг.', k: [] },
+    { f: 'Сестра', t: 'Оставила тебе бутерброд на кухне.', k: [] },
   ];
   const SITES = [
     ['ВКонтакте', 'vk.com', 'vk.c0m', 'vk-podarki.com', 'vk.com.login-top.ru'],
@@ -3877,7 +3898,28 @@ function relayJoin(topic, onMsg, onState) {
     ['YouTube', 'youtube.com', 'y0utube.com', 'youtube-priz.com', 'youtube.com.video-top.ru'],
     ['Сбер', 'sberbank.ru', 'sberb4nk.ru', 'sberbank-bonus.ru', 'sberbank.ru.vhod-top.com'],
     ['Озон', 'ozon.ru', '0zon.ru', 'ozon-skidki.ru', 'ozon.ru.zakaz-top.com'],
+    ['Steam', 'steampowered.com', 'st3ampowered.com', 'steampowered-gift.com', 'steampowered.com.skidki-top.ru'],
+    ['Яндекс', 'yandex.ru', 'y4ndex.ru', 'yandex-priz.ru', 'yandex.ru.vhod-top.com'],
+    ['Discord', 'discord.com', 'd1scord.com', 'discord-nitro.com', 'discord.com.free-top.ru'],
+    ['Авито', 'avito.ru', 'av1to.ru', 'avito-oplata.ru', 'avito.ru.pay-top.com'],
+    ['Wildberries', 'wildberries.ru', 'w1ldberries.ru', 'wildberries-bonus.ru', 'wildberries.ru.sale-top.com'],
+    ['Telegram', 'telegram.org', 'te1egram.org', 'telegram-premium.org', 'telegram.org.vhod-top.com'],
   ];
+  // Пароли для замка «Пароль»: один надёжный и три слабых, каждый слабый нарушает своё правило
+  const PW_STRONG = ['Kot-v-Sapogah#27', 'Zima!Pod_Gorku8', 'Yabloko_Raketa#9', 'Sineye*More-63', 'Oblako+Slon_71!', 'Tigr_Na_Lune$5'];
+  const PW_WEAK = [
+    ['kot123', 'sun#42', 'a1b2c3', 'Moon7!'],
+    ['12052011', '01012010', '20102012', '1234567890'],
+    ['qwerty12345', 'password99', 'qwertyuiop', 'iloveyou123'],
+    ['Masha2012', 'Dima_2011!', 'Artem15052010', 'Sonya2010'],
+  ];
+  // Разные «безобидные» профили для замка «Значки»: текст не должен подсказывать ответ
+  const PROF = {
+    none: ['Мы вместе ходим на плавание, помнишь?', 'Привет! Ты из параллельного класса? Я из 6Б.', 'Привет! Не знаешь, что задали по математике?', 'Привет! Ты вчера в игре выигрывал? Круто!', 'Привет! Мы встречались на олимпиаде, помнишь?', 'Привет! Я живу в соседнем дворе, играем в футбол по субботам.'],
+    move: ['Давай перейдём в другой мессенджер, тут неудобно.', 'Напиши мне в телеграм, здесь я редко сижу.', 'Скинь свой номер, будем общаться в другом приложении.'],
+    secret: ['Привет! Только никому не говори, что мы общаемся.', 'Это наш секрет, ладно? Родителям не рассказывай.', 'Давай это останется только между нами.'],
+    both: ['Перейдём в другой мессенджер? Только никому не говори.', 'Напиши мне в другом приложении, а родителям ни слова.'],
+  };
   const KIND = ['real', 'swap', 'extra', 'tail'];
   const KINDTXT = { real: 'Адрес точно как настоящий', swap: 'В адресе цифра вместо буквы', extra: 'К названию приписано слово через дефис', tail: 'После настоящего адреса идёт что-то ещё' };
   const SIGNS = ['общих друзей нет', 'аккаунт создан меньше недели назад', 'нет ни одного фото', 'зовёт в другой мессенджер', 'просит никому не говорить'];
@@ -3889,8 +3931,9 @@ function relayJoin(topic, onMsg, onState) {
   };
   const shapeSvg = (id) => `<svg viewBox="0 0 40 40" aria-hidden="true">${SHAPES[id][1]}</svg>`;
   const GEMS = [['Рубин', '#ff4d6a'], ['Сапфир', '#4d8dff'], ['Изумруд', '#3fd68a'], ['Янтарь', '#ffb23f'], ['Аметист', '#a97bff'], ['Топаз', '#5fd7e8'], ['Опал', '#f3d6ff'], ['Гранат', '#c9304a'], ['Бирюза', '#3fd0cc'], ['Агат', '#b0b8c4'], ['Жемчуг', '#fff6e6'], ['Алмаз', '#dff6ff']];
-  const TITLE = { wires: 'Провода', dial: 'Диск', sym: 'Значки' };
+  const TITLE = { wires: 'Провода', dial: 'Диск', sym: 'Значки', pass: 'Пароль' };
   const TIP = {
+    pass: 'Прочитай напарнику все четыре пароля. Он скажет, какой выбрать',
     wires: 'Прочитай сообщение напарнику. Он скажет, какой провод резать',
     dial: 'Назови сайт и адрес по буквам. Напарник скажет цифру',
     sym: 'Расскажи про профиль. Напарник скажет, какой значок нажать',
@@ -3910,8 +3953,9 @@ function relayJoin(topic, onMsg, onState) {
       dial: Object.fromEntries(KIND.map((k, i) => [k, digits[i]])),
       sym: shapes,
     };
-    const types = sh(['wires', 'dial', 'sym']);
-    while (types.length < COUNT[level - 1]) types.push(pick(['wires', 'dial', 'sym']));
+    // Все четыре вида замков перемешаны; на лёгких уровнях берём только часть
+    const types = sh(['wires', 'dial', 'sym', 'pass']).slice(0, COUNT[level - 1]);
+    while (types.length < COUNT[level - 1]) types.push(pick(['wires', 'dial', 'sym', 'pass']));
     const msgs = sh(MSGS), sites = sh(SITES);
     const locks = types.map((type, i) => {
       if (type === 'wires') {
@@ -3922,8 +3966,14 @@ function relayJoin(topic, onMsg, onState) {
         const s = sites[i % sites.length], kind = pick(KIND);
         return { type, name: s[0], url: s[1 + KIND.indexOf(kind)], answer: manual.dial[kind] };
       }
+      if (type === 'pass') {
+        const strong = pick(PW_STRONG), weak = sh([0, 1, 2, 3]).slice(0, 3).map((c) => pick(PW_WEAK[c]));
+        const opts = sh([strong, ...weak]);
+        return { type, opts, answer: opts.indexOf(strong) };
+      }
       const flags = SIGNS.map(() => r() < 0.45), n = flags.filter(Boolean).length;
-      return { type, flags, nick: pick(['max_2013', 'dimon4ik', 'gamer_pro', 'kot_v_tapkah', 'user48151', 'sasha.new']), friends: 4 + (r() * 20 | 0), photos: 9 + (r() * 60 | 0), answer: shapes[Math.min(3, n)] };
+      const pool = flags[3] && flags[4] ? PROF.both : flags[3] ? PROF.move : flags[4] ? PROF.secret : PROF.none;
+      return { type, flags, say: pick(pool), nick: pick(['max_2013', 'dimon4ik', 'gamer_pro', 'kot_v_tapkah', 'user48151', 'sasha.new', 'tima_f1', 'vlad.sk8', 'nastya_ok', 'ruslan_x', 'egor.play', 'lera_dream']), friends: 4 + (r() * 20 | 0), photos: 9 + (r() * 60 | 0), answer: shapes[Math.min(3, n)] };
     });
     return { code, level, time: TIME[level - 1], manual, locks };
   }
@@ -3936,6 +3986,9 @@ function relayJoin(topic, onMsg, onState) {
   const maxLv = () => Math.min(5, store.get('safe_lv') + 1);
   // Для игры вдвоём код длиннее: так случайные пары не попадут в одну комнату
   const newCode = (lv, long) => String(lv) + String(Math.random() * (long ? 1e5 : 1000) | 0).padStart(long ? 5 : 3, '0');
+  // Следующий сейф для двоих считается из прежнего кода: у обоих выходит один и тот же,
+  // поэтому вводить и диктовать код заново не нужно, даже если связи в этот момент нет
+  const nextCode = (lv, prev) => String(lv) + String(((parseInt(String(prev).slice(1), 10) || 0) * 7919 + 12345 + lv * 31) % 1e5).padStart(5, '0');
 
   /* Звук: гул хранилища, тиканье, сирена, дверь */
   const T = (...a) => snd.tone && snd.tone(...a);
@@ -3979,7 +4032,11 @@ function relayJoin(topic, onMsg, onState) {
         <div class="sf-dial"><button class="sf-step" data-step="-1" aria-label="Меньше">‹</button><div class="sf-knob"><i style="transform:rotate(${v * 36}deg)"></i><span id="s-dv">${v}</span></div><button class="sf-step" data-step="1" aria-label="Больше">›</button></div>
         <button class="btn btn--main btn--wide" data-turn>Открыть замок</button>`;
     }
-    const msg = L.flags[3] && L.flags[4] ? 'Перейдём в другой мессенджер? Только никому не говори.' : L.flags[3] ? 'Давай перейдём в другой мессенджер, тут неудобно.' : L.flags[4] ? 'Привет! Только никому не говори, что мы общаемся.' : 'Привет! Мы вместе ходим на плавание, помнишь?';
+    if (L.type === 'pass') {
+      return `<h3>Замок ${i + 1}. Пароль</h3><p class="sf-site">Какой пароль самый надёжный? Прочитай их напарнику <b>по знакам</b>.</p>
+        <div class="sf-pws">${L.opts.map((p, n) => `<button class="sf-pw" data-pw="${n}">${esc(p)}</button>`).join('')}</div>`;
+    }
+    const msg = L.say;
     return `<h3>Замок ${i + 1}. Значки</h3><div class="sf-prof"><div>Тебе пишет<b>${esc(L.nick)}</b></div><div>Общих друзей<b>${L.flags[0] ? 0 : L.friends}</b></div><div>Аккаунт создан<b>${L.flags[1] ? '3 дня назад' : '2 года назад'}</b></div><div>Фото в профиле<b>${L.flags[2] ? 'нет ни одного' : L.photos}</b></div><p>${msg}</p></div>
       <div class="sf-syms">${Object.keys(SHAPES).map((s) => `<button class="sf-sym" data-sym="${s}" aria-label="${SHAPES[s][0]}">${shapeSvg(s)}</button>`).join('')}</div>`;
   }
@@ -4035,6 +4092,9 @@ function relayJoin(topic, onMsg, onState) {
       if ((dialV[cur] || 0) === L.answer) solve(); else strike();
     } else if (b.dataset.sym !== undefined) {
       if (b.dataset.sym === L.answer) solve(); else strike();
+    } else if (b.dataset.pw !== undefined) {
+      sfx.click();
+      if (+b.dataset.pw === L.answer) solve(); else strike();
     }
   });
 
@@ -4042,7 +4102,7 @@ function relayJoin(topic, onMsg, onState) {
   function pageHtml() {
     const M = P.manual;
     if (tab === 'wires') {
-      return `<p>Спроси напарника, от кого сообщение и что в нём написано. Читай правила <b>сверху вниз</b>. Первое подошло - дальше не читай.</p>
+      return `<p>Спроси напарника, от кого сообщение и что в нём написано. Подойдёт ровно одно правило из списка. Найди его и скажи цвет провода.</p>
         <ol>${M.wires.map((x) => `<li>Если <b>${COND[x.c]}</b> - режь <span class="sf-w" style="--w:${WC[x.w][1]}">${WC[x.w][0]}</span> провод.</li>`).join('')}
         <li>Если ничего этого нет - режь <span class="sf-w" style="--w:${WC[M.wiresElse][1]}">${WC[M.wiresElse][0]}</span> провод.</li></ol>`;
     }
@@ -4050,6 +4110,11 @@ function relayJoin(topic, onMsg, onState) {
       return `<p>Спроси, как сайт себя называет, и попроси прочитать адрес <b>по буквам</b>. Сравни с настоящим.</p>
         <h4>Настоящие адреса</h4><ul>${SITES.map((s) => `<li>${s[0]}: <b>${s[1]}</b></li>`).join('')}</ul>
         <h4>На какую цифру повернуть диск</h4><ul>${KIND.map((k) => `<li>${KINDTXT[k]} - <span class="sf-num">${M.dial[k]}</span></li>`).join('')}</ul>`;
+    }
+    if (tab === 'pass') {
+      return `<p>Попроси напарника прочитать все четыре пароля. Выбери тот, который подходит под <b>все</b> правила, и скажи, какой он по порядку.</p>
+        <h4>Надёжный пароль</h4><ul><li>не короче 10 знаков;</li><li>есть и буквы, и цифры, и знак (например <b>!</b> <b>#</b> <b>_</b> <b>-</b>);</li><li>нет имени, даты рождения и простых слов вроде <b>qwerty</b>, <b>password</b>, <b>12345</b>.</li></ul>
+        <p>Если пароль нарушает хотя бы одно правило, он слабый.</p>`;
     }
     return `<p>Спроси про профиль того, кто пишет: друзья, когда создан, фото, что написал. Посчитай <b>тревожные признаки</b>.</p>
       <h4>Тревожные признаки</h4><ul>${SIGNS.map((s) => `<li>${s}</li>`).join('')}</ul>
@@ -4100,7 +4165,7 @@ function relayJoin(topic, onMsg, onState) {
       paintTime();
     }
     else if (d.t === 'end') { if (running) finish(d.won, d.why, true); }
-    else if (d.t === 'again') { if (!running && !counting) { endEl.hidden = true; startEl.hidden = false; ready(role, String(d.code)); } }
+    else if (d.t === 'again') { if (!running && !counting && !(waiting && P && P.code === String(d.code))) { endEl.hidden = true; startEl.hidden = false; ready(role, String(d.code)); } }
   }
   book.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -4235,8 +4300,7 @@ function relayJoin(topic, onMsg, onState) {
     else if (b.dataset.again) {
       lvSel = +b.dataset.again;
       if (role === 'solo') go(newCode(Math.min(lvSel, maxLv())));
-      else if (both) go(newCode(lvSel, true));
-      else toStart('duo');
+      else go(nextCode(lvSel, P.code));
     }
   });
 
@@ -6041,7 +6105,8 @@ function relayJoin(topic, onMsg, onState) {
     else if (NET.host) { txt = 'Связь есть. Друзья могут входить'; cls = 'ok'; if (now - NET.t0 > 20000 && lobbyList().length < 2) txt += '. Друга не видно: проверь код и что у вас обоих свежая версия игры'; }
     else if (inRoom) { txt = 'Ты в комнате. Ждём, когда создатель начнёт'; cls = 'ok'; }
     else txt = now - NET.t0 > 15000 ? 'Комнату с таким кодом не видно. Проверь код и что у создателя открыта свежая версия игры' : 'Ищем комнату с таким кодом…';
-    if (NET.up) txt += ` (связь: ${NET.up} из ${RELAYS.length}, версия игры ${GLV})`;
+    if (NET.up) txt += ` (связь: ${NET.up} из ${RELAYS.length}, версия игры ${GLV}; серверы: ${link ? link.servers.map(([n, ok]) => n + (ok ? ' ✓' : ' ✗')).join(', ') : ''})`;
+    else if (link) txt += ` (версия игры ${GLV}; серверы: ${link.servers.map(([n]) => n + ' ✗').join(', ')})`;
     el.className = 'sf-net ' + cls; el.textContent = txt;
   }
   function paintLobby() {

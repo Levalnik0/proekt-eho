@@ -2855,6 +2855,11 @@ h2[tabindex='-1']:focus {
   transform: scale(0.97);
 }
 
+/* После ответа касание проходит сквозь кнопки: экран сразу листает дальше */
+.slang-opt:disabled {
+  pointer-events: none;
+}
+
 .slang-opt.is-right {
   border-color: var(--echo-teal);
   background: color-mix(in srgb, var(--echo-teal) 22%, var(--surface));
@@ -3105,8 +3110,10 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
   height: calc(100dvh - 210px);
   min-height: 420px;
   box-sizing: border-box;
-  border: 10px solid #fff;
-  border-radius: 16px;
+  /* Без каймы и без скруглённых углов: с ними форма внутри не прокручивалась,
+     и до кнопки «Отправить» нельзя было добраться */
+  border: 0;
+  border-radius: 0;
   background: #fff;
 }
 
@@ -3146,3 +3153,56 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
 }
 .code-input::placeholder { text-transform: none; font-size: 14px; }
 .code-note { margin: 0 2px; font-size: 13px; font-weight: 700; color: var(--ink); }
+
+/* ── Напоминание об отдыхе ────────────────────────────────────────── */
+
+.rest-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 16px);
+  transform: translateX(-50%);
+  z-index: 90;
+  width: min(420px, calc(100vw - 24px));
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh-pill), 0 14px 40px rgba(30, 63, 104, 0.22);
+  animation: rest-in 0.35s ease both;
+}
+
+.rest-note__title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rest-note__text {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.rest-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rest-note__actions .btn {
+  flex: 1 1 140px;
+}
+
+@keyframes rest-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rest-note {
+    animation: none;
+  }
+}

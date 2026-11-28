@@ -50,7 +50,9 @@ export function FeedbackScreen({ onBack }: { onBack: () => void }) {
           <iframe
             className="feedback__frame"
             title="Форма отзыва"
-            src={`${FEEDBACK_URL}?iframe=1`}
+            // Без ?iframe=1: в режиме встраивания форма отключает свою прокрутку и ждёт,
+            // что страница растянет рамку, поэтому кнопку «Отправить» было не достать
+            src={FEEDBACK_URL}
             loading="lazy"
           />
           <p className="home2__trust">

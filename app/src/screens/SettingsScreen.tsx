@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { buzz, centerOf, hapticsEnabled, hapticsSupported, setHaptics } from '../fx';
 import { resetGames } from '../games/storage';
 import { setSound, soundEnabled } from '../sound';
+import { restEnabled, setRestEnabled } from '../rest/useRestReminder';
 import { makeProgressCode, restoreProgressCode } from '../progress/progressCode';
 import { useProgress } from '../progress/useProgress';
 import { useTheme, visibleThemes } from '../theme/useTheme';
@@ -17,6 +18,7 @@ export function SettingsScreen() {
   const { theme, setTheme } = useTheme();
   const [vibration, setVibration] = useState(hapticsEnabled);
   const [sounds, setSounds] = useState(soundEnabled);
+  const [rest, setRest] = useState(restEnabled);
   const [confirming, setConfirming] = useState(false);
   const [code, setCode] = useState('');
   const [typed, setTyped] = useState('');
@@ -82,6 +84,19 @@ export function SettingsScreen() {
             onClick={() => {
               setSound(!sounds);
               setSounds(!sounds);
+            }}
+          />
+        </div>
+        <div className="panel__row">
+          <span>Напоминать об отдыхе</span>
+          <button
+            className="toggle"
+            role="switch"
+            aria-checked={rest}
+            aria-label="Напоминать об отдыхе через 30 минут"
+            onClick={() => {
+              setRestEnabled(!rest);
+              setRest(!rest);
             }}
           />
         </div>

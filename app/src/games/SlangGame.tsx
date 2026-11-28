@@ -13,8 +13,10 @@ type Question = Word & { options: string[] };
 
 const POOL = words as Word[];
 const ROUND = 10;
-/** Сколько видно верный ответ, прежде чем придёт следующее слово */
-const NEXT_MS = 2200;
+/** Пауза перед следующим словом: игра блиц, листать надо быстро.
+ *  После верного ответа почти сразу, после ошибки чуть дольше, чтобы увидеть правильный. */
+const NEXT_OK_MS = 600;
+const NEXT_BAD_MS = 1300;
 
 const newDeck = (): Question[] =>
   shuffle(POOL)
@@ -52,10 +54,14 @@ export function SlangGame({ onExit }: { onExit: () => void }) {
     buzz(ok ? 'good' : 'bad');
     if (ok) sound.good();
     else sound.bad();
-    timer.current = window.setTimeout(() => {
-      setPicked(null);
-      setI((n) => n + 1);
-    }, NEXT_MS);
+    timer.current = window.setTimeout(next, ok ? NEXT_OK_MS : NEXT_BAD_MS);
+  }
+
+  /** К следующему слову: сам по таймеру или сразу по касанию экрана */
+  function next() {
+    window.clearTimeout(timer.current);
+    setPicked(null);
+    setI((n) => n + 1);
   }
 
   // Круг закончился: рекорд и медали
@@ -161,7 +167,7 @@ export function SlangGame({ onExit }: { onExit: () => void }) {
         <div className="game__challenge">{player === 2 ? 'Второй игрок' : 'Первый игрок'}</div>
       )}
 
-      <div className="slang-stage">
+      <div className="slang-stage" onClick={() => picked !== null && next()}>
         <div className="slang-word" key={q.word}>
           {q.word}
         </div>
