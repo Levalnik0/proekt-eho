@@ -24,11 +24,9 @@ export function RestNote({ onSnooze, onRested }: { onSnooze: () => void; onReste
   return (
     <div className="rest-note" ref={ref} role="dialog" aria-labelledby="rest-note-title">
       <h2 className="rest-note__title" id="rest-note-title">
-        Ты уже 30 минут с нами
+        Пора отдохнуть
       </h2>
-      <p className="rest-note__text">
-        Самое время отдохнуть: выпей воды, посмотри вдаль, разомни плечи. Мы никуда не денемся.
-      </p>
+      <p className="rest-note__text">Ты играешь уже 30 минут.</p>
       <div className="rest-note__actions">
         <button className="btn btn--primary" onClick={onRested}>
           Пойду отдохну

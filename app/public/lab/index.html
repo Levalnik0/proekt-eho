@@ -44,6 +44,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 /* ── Меню ── */
+.direct #menu { visibility: hidden; }
 .menu { flex: 1; overflow-y: auto; padding-block: 22px 28px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .menu h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -.02em; }
@@ -140,6 +141,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .recap { display: grid; gap: 8px; margin: 4px 0 18px; }
 .recap div { background: var(--surface); border-radius: 16px; padding: 10px 12px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .recap b { display: block; margin-bottom: 2px; color: var(--ink); }
+/* «Сеть»: объяснение ошибки прямо во время игры */
+.n-toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 5; max-width: calc(100% - 32px); padding: 8px 14px; border-radius: 14px; border: 1.5px solid #ff5a6e; background: rgba(18, 10, 16, .92); color: var(--ink); text-align: center; pointer-events: none; animation: ntoast .2s ease; }
+.n-toast[hidden] { display: none; }
+.n-toast code, .recap code { font: 700 15px/1.3 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); word-break: break-all; }
+.n-toast small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.n-toast mark, .recap mark { background: #ff5a6e; color: #fff; border-radius: 3px; padding: 0 1px; }
+@keyframes ntoast { from { opacity: 0; transform: translate(-50%, -6px); } }
 .row { display: flex; gap: 10px; }
 .row .btn { flex: 1; }
 @keyframes fade { from { opacity: 0 } }
@@ -526,7 +534,10 @@ canvas { display: block; width: 100%; height: 100%; }
 /* ── 9. Самозванец ── */
 .im { display: flex; flex-direction: column; background: radial-gradient(100% 50% at 50% 0%, #2a2150 0%, #15112a 60%, #0d0a1c 100%); touch-action: manipulation; }
 .im-top { flex: none; padding: 8px 12px 10px; border-bottom: 1px solid rgba(180,160,255,.14); background: rgba(13,10,28,.55); }
-.im-people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.im-people { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 6px; }
+.im-qs { display: flex; flex-direction: column; gap: 6px; }
+.im-qs .btn { min-height: 42px; padding: 6px 12px; font-size: 14.5px; text-align: left; }
+.im-p small.meh { color: #ffd27a; }
 .im-p { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 5px; border-radius: 14px; border: 1.5px solid transparent; font-size: 12.5px; font-weight: 700; color: var(--ink); min-height: 74px; }
 .im-p.sel { border-color: #ffd24a; background: rgba(255,210,74,.1); }
 .im-p:disabled { opacity: .45; }
@@ -560,8 +571,13 @@ canvas { display: block; width: 100%; height: 100%; }
 .im-big.glitch::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: #1a1430; color: #ff5a6e; animation: immask 2.8s forwards; }
 @keyframes imglitch { 0% { transform: translate(0); filter: none; } 25% { transform: translate(-4px, 2px); filter: hue-rotate(90deg); } 50% { transform: translate(4px, -2px); filter: invert(1); } 75% { transform: translate(-2px, -3px); filter: hue-rotate(200deg); } }
 @keyframes immask { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
-.im-why { margin: 0 0 14px; padding-left: 20px; color: var(--ink); font-size: 15px; line-height: 1.5; }
-.overlay .im-tip { background: var(--surface); border-radius: 12px; padding: 10px 12px; color: var(--ink); font-size: 14px; }
+.im-end { text-align: center; }
+.im-end .chips { justify-content: center; margin-bottom: 14px; }
+.im-end .big { margin: 4px 0 10px; }
+.im-card { text-align: left; background: var(--surface); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; }
+.im-card > b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.im-why { margin: 0; padding-left: 18px; color: var(--ink); font-size: 15px; line-height: 1.45; }
+.overlay .im-tip { margin: 8px 0 0; color: var(--ink); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .im-big.glitch { animation: none; } }
 /* ── Общий опыт и звания ── */
 .xp { position: absolute; top: 60px; left: 12px; right: 12px; z-index: 60; padding: 10px 14px 12px; border-radius: 16px; background: #10262b; border: 1.5px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.5); display: grid; gap: 3px; animation: xpin .35s cubic-bezier(.2,1.3,.4,1) both; pointer-events: none; }
@@ -752,11 +768,27 @@ canvas { display: block; width: 100%; height: 100%; }
 .gl-tasks b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #ff6fa0; }
 .gl-tasks .d { color: #6fe0a6; text-decoration: line-through; opacity: .75; }
 .gl-tasks.min div { display: none; }
+/* Свёрнутый список: заголовок и одна строка «Дальше», карта остаётся открытой */
+.gl-tasks b i { font-style: normal; opacity: .7; margin-left: 4px; }
+.gl-tasks .nx { display: none; margin: 0; color: #ffe2a0; }
+.gl-tasks.min .nx { display: block; }
+.gl-tasks .ok { color: #6fe0a6; margin-right: 4px; }
+.gl-row2 { display: flex; gap: 6px; align-items: center; align-self: flex-start; max-width: 100%; }
+.gl-row2 .gl-role { align-self: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.gl-clock { flex: none; font-size: 11px; font-weight: 900; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; background: rgba(255,210,140,.14); color: #ffd9a0; font-variant-numeric: tabular-nums; }
+.gl-clock:empty { display: none; }
+/* Табличка комнаты: мягко проявляется и гаснет, без мигания */
+.gl-roomsign { position: absolute; left: 50%; top: 28%; transform: translateX(-50%); z-index: 5; pointer-events: none; opacity: 0; font-weight: 900; font-size: 19px; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,232,195,.92); text-shadow: 0 2px 14px rgba(0,0,0,.9); white-space: nowrap; }
+.gl-roomsign.on { animation: glroom 2.6s ease forwards; }
+@keyframes glroom { 0% { opacity: 0; transform: translate(-50%, 6px); } 20%, 70% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gl-roomsign.on { animation-name: glroomf; } @keyframes glroomf { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } } }
 .gl-role { align-self: flex-start; font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(45,226,230,.18); color: #2de2e6; }
 .gl-role.g { background: rgba(255,61,127,.2); color: #ff6fa0; }
 .gl-crit { align-self: center; padding: 6px 12px; border-radius: 12px; background: rgba(220,30,60,.85); color: #fff; font-weight: 800; font-size: 13.5px; animation: glblink 1s steps(2) infinite; }
 .gl-crit[hidden] { display: none; }
-@keyframes glblink { 50% { background: rgba(120,10,30,.85); } }
+/* Без резкого мигания: плавная пульсация (мигание многих пугает и может быть опасно) */
+@keyframes glblink { 50% { background: rgba(150,20,45,.85); } }
+.gl-crit, .gx-rh i { animation-timing-function: ease-in-out !important; animation-duration: 2.4s !important; }
 .gl-btns { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 .gl-btns[hidden] { display: none; }
 .gl-b { position: absolute; pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; background: rgba(20,16,40,.82); border: 2px solid rgba(255,255,255,.25); color: #fff; font-size: 9px; font-weight: 900; letter-spacing: .02em; display: grid; place-items: center; text-transform: uppercase; padding: 0; line-height: 1.1; transition: transform .12s, opacity .2s; }
@@ -888,8 +920,10 @@ canvas { display: block; width: 100%; height: 100%; }
 .gl-map[hidden] { display: none; }
 .gl-map canvas { width: 100%; max-width: 420px; height: auto; border-radius: 14px; }
 .gl-flash { position: absolute; inset: 0; z-index: 8; pointer-events: none; background: #ff3d7f; opacity: 0; }
-.gl-flash.on { animation: glflash .5s; }
-@keyframes glflash { 0% { opacity: .55; } 100% { opacity: 0; } }
+.gl-flash.on { animation: glflash .9s ease-out; }
+/* Мягкий отсвет вместо яркой вспышки на весь экран */
+@keyframes glflash { 0% { opacity: .2; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gl-flash.on { animation: none; } .gl-crit, .gx-rh i { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .gl-logo, .gl-big.gli h2, .gl-crit { animation: none; } }
 .gl-track .gl-pass { touch-action: none; cursor: grab; }
 .gl-me { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border-radius: 16px; padding: 8px 10px; margin-bottom: 12px; }
@@ -1067,6 +1101,15 @@ canvas { display: block; width: 100%; height: 100%; }
     document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Эхо: игры</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1a1d;color:#e9f5f4;font-family:Nunito,-apple-system,Segoe UI,Arial,sans-serif;text-align:center;padding:24px"><div><h1 style="font-size:22px;margin:0 0 10px">Игры пока закрыты</h1><p style="margin:0;color:#9fbcbb">Они откроются позже в приложении «Эхо».</p></div></body>';
     window.stop();
   }
+  // Игра открыта из приложения по адресу ?game=...: меню этой страницы показывать не нужно никогда
+  var inApp = window.parent !== window && /[?&]game=/.test(location.search);
+  if (inApp) {
+    document.documentElement.classList.add('direct');
+    // Если скрипт игр не смог запуститься, не оставляем человека на пустом экране, а возвращаем в приложение
+    window.addEventListener('error', function () {
+      if (!window.__labOpened) { try { window.parent.postMessage({ echoLab: 'exit' }, location.origin); } catch (e) {} }
+    });
+  }
 })();
 </script>
 <div class="phone" id="phone">
@@ -1193,6 +1236,7 @@ canvas { display: block; width: 100%; height: 100%; }
       <span class="pill" id="n-life">●●●</span><span class="pill pill--accent" id="n-score">0</span></div>
     <div class="stage" id="n-stage">
       <canvas id="n-canvas"></canvas>
+      <div class="n-toast" id="n-toast" role="status" hidden></div>
       <div class="pads"><button aria-label="Влево" data-dir="-1"></button><button aria-label="Вправо" data-dir="1"></button></div>
       <div class="overlay" id="n-start">
         <h2>Сеть</h2>
@@ -1275,6 +1319,7 @@ canvas { display: block; width: 100%; height: 100%; }
         <p>В чате класса один аккаунт взломали. Кто-то пишет от имени друга. Вычисли его, пока он не добился своего.</p>
         <div class="chips"><span class="chip">рекорд: <b id="i-best">0</b></span><span class="chip">серия побед: <b id="i-streak">0</b></span><span class="chip" id="i-rank">Новичок</span></div>
         <button class="btn btn--main btn--wide" id="i-go">Войти в чат</button>
+        <button class="btn btn--wide" id="i-hard" style="margin-top:8px">Сложный режим: пятеро в чате, очки ×1,5</button>
       </div>
       <div class="overlay" id="i-end" hidden></div>
     </div>
@@ -1289,10 +1334,11 @@ canvas { display: block; width: 100%; height: 100%; }
       <div class="gl-flash" id="gl-flash"></div>
       <div class="gl-hud" id="gl-hud" hidden>
         <div class="gl-bar" title="Задания защитников"><i id="gl-tbar"></i><span id="gl-tbtx">ЗАДАНИЯ</span></div>
-        <span class="gl-role" id="gl-role"></span>
+        <div class="gl-row2"><span class="gl-role" id="gl-role"></span><span class="gl-clock" id="gl-clock" title="Вечер идёт"></span></div>
         <div class="gl-crit" id="gl-crit" hidden></div>
-        <div class="gl-tasks" id="gl-tlist"></div>
+        <div class="gl-tasks" id="gl-tlist" role="button" tabindex="0" aria-label="Список заданий: нажми, чтобы раскрыть или свернуть"></div>
       </div>
+      <div class="gl-roomsign" id="gl-roomsign" aria-hidden="true"></div>
       <div class="gl-joy" id="gl-joy" hidden><i></i></div>
       <div class="gl-btns" id="gl-btns" hidden>
         <button class="gl-b map" id="gl-bmap" aria-label="Карта"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Карта</span></button>
@@ -1446,6 +1492,15 @@ const snd = (() => {
       const creak = () => { burst(0.7, 320, 140, 7, 0.02); later(creak, 8000 + Math.random() * 9000); };
       later(beat, 500); later(drip, 1500); later(creak, 6000);
     },
+    // Glitch, двор: ветер, сверчки, шелест листьев и иногда тихое уханье совы
+    'g-yard'(a, later, c, m) {
+      const n = noiseSrc(c), f = c.createBiquadFilter(), g = c.createGain();
+      f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0.018; n.connect(f); f.connect(g); g.connect(m); n.start(); a.nodes.push(n);
+      const cr = () => { for (let i = 0; i < 3; i++) tone(4200, 0.04, 'sine', 0.008, i * 0.1); later(cr, 1400 + Math.random() * 2400); };
+      const owl = () => { tone(440, 0.35, 'sine', 0.02, 0, 400); tone(400, 0.5, 'sine', 0.018, 0.5, 360); later(owl, 14000 + Math.random() * 12000); };
+      const rustle = () => { burst(0.6, 2500, 1500, 0.8, 0.012); later(rustle, 5000 + Math.random() * 6000); };
+      later(cr, 800); later(owl, 6000); later(rustle, 3000);
+    },
     // Glitch, собрание: тикают часы, тянется напряжённый аккорд
     'g-meet'(a, later, c, m) {
       let i = 0; const tick = () => { tone(i++ % 2 ? 700 : 950, 0.03, 'square', 0.022); later(tick, 600); };
@@ -1589,7 +1644,7 @@ document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('clic
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
 function open(id) {
   buzz(8);
-  current = id;
+  current = id; window.__labOpened = true;
   $('#g-' + id).hidden = false;
   games[id].enter && games[id].enter();
   // Первый раз в каждой игре сразу показываем правила по шагам
@@ -1604,9 +1659,18 @@ function close() {
   if (!current) return;
   document.getElementById('howto').hidden = true; document.getElementById('xp').hidden = true;
   games[current].leave && games[current].leave();
+  if (direct && window.parent !== window) {
+    // Из приложения: игру не прячем (иначе под ней мелькало меню этой страницы), просто просим приложение вернуться.
+    // Если оно почему-то не ушло назад за полторы секунды, показываем игру с начала, а не пустое меню
+    const id = current;
+    window.parent.postMessage({ echoLab: 'exit' }, location.origin);
+    setTimeout(() => { if (current === id) games[id].enter && games[id].enter(); }, 1500);
+    return;
+  }
+  // Игру открыли напрямую по ссылке с ?game=: после выхода ведём в раздел «Игры» приложения, а не в меню этой страницы
+  if (direct) { location.href = new URL('../#/games', location.href).href; return; }
   $('#g-' + current).hidden = true;
   current = null;
-  if (direct && window.parent !== window) window.parent.postMessage({ echoLab: 'exit' }, location.origin);
 }
 
 /* ══════════ 1. НОЧНАЯ ПОЧТА ══════════ */
@@ -2733,6 +2797,36 @@ function close() {
   let W = 0, H = 0, raf = 0, last = 0, running = false;
   let paused = false;
   let lane = 1, px = 0, rows = [], score = 0, lives = 3, deck = [], speed = 0, mistakes = [], flash = 0, trail = [];
+  let shake = 0, pops = [], toastT = 0, C = {};
+  // Цвет и первая буква бренда на бирке «Куда»
+  const BRAND = { 'ВКонтакте': '#2787f5', 'Госуслуги': '#0d4cd3', 'Сбер': '#21a038', 'Telegram': '#2aabee', 'Steam': '#4c6b8a', 'Roblox': '#e2231a', 'Ozon': '#005bff', 'YouTube': '#ff0033', 'Wildberries': '#a73afd', 'Яндекс': '#fc3f1d' };
+  // Чем подделка отличается от настоящего адреса: общее начало и общий конец оставляем, середину подсвечиваем
+  function diffParts(fake, real) {
+    let a = 0; while (a < fake.length && a < real.length && fake[a] === real[a]) a++;
+    let z = 0; while (z < fake.length - a && z < real.length - a && fake[fake.length - 1 - z] === real[real.length - 1 - z]) z++;
+    if (a + z >= fake.length) { a = Math.max(0, a - 1); z = Math.max(0, fake.length - a - 2); } // буква пропала: подсветим место
+    return [fake.slice(0, a), fake.slice(a, fake.length - z), fake.slice(fake.length - z)];
+  }
+  const hl = (fake, real) => { const [p, m, s] = diffParts(fake, real); return `${esc(p)}<mark>${esc(m)}</mark>${esc(s)}`; };
+  // Адрес крупно: если не влезает, переносим по точке или дефису, а не сжимаем до нечитаемого
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+  function fitAddr(lab, maxW) {
+    for (let fs = 15; fs >= 13; fs -= 0.5) { ctx.font = `700 ${fs}px ${MONO}`; if (ctx.measureText(lab).width <= maxW) return { fs, lines: [lab] }; }
+    let best = -1;
+    for (let i = 1; i < lab.length - 1; i++) if ('.-'.includes(lab[i]) && (best < 0 || Math.abs(i - lab.length / 2) < Math.abs(best - lab.length / 2))) best = i;
+    const fits = (lines) => { for (let fs = 15; fs >= 9; fs -= 0.5) { ctx.font = `700 ${fs}px ${MONO}`; if (Math.max(...lines.map((l) => ctx.measureText(l).width)) <= maxW) return fs; } return 9; };
+    const cut = best + 1, byDot = best < 0 ? null : [lab.slice(0, cut), lab.slice(cut)];
+    const half = Math.ceil(lab.length / 2), byHalf = [lab.slice(0, half), lab.slice(half)];
+    // Перенос по точке, если так читается крупно; иначе ровно пополам
+    const fd = byDot ? fits(byDot) : 0, fh = fits(byHalf);
+    return fd >= 13 || fd >= fh ? { fs: fd, lines: byDot } : { fs: fh, lines: byHalf };
+  }
+  function showToast(r) {
+    const el = $('#n-toast'); clearTimeout(toastT);
+    el.innerHTML = `<code>${hl(r.labels[r.bad], r.s.real)}</code><small>настоящий: ${esc(r.s.real)}</small>`;
+    el.hidden = false; toastT = setTimeout(() => { el.hidden = true; }, 1800);
+  }
+  function hideToast() { clearTimeout(toastT); const el = $('#n-toast'); if (el) el.hidden = true; }
 
   function size() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2748,7 +2842,11 @@ function close() {
   }
   function start() {
     $('#n-start').hidden = true; $('#n-end').hidden = true;
-    size(); lane = 1; px = laneX(1); score = 0; lives = 3; mistakes = []; deck = shuffle(SITES); speed = 62; trail = []; flash = 0; paused = false;
+    size(); lane = 1; px = laneX(1); score = 0; lives = 3; mistakes = []; deck = shuffle(SITES); speed = 70; trail = []; flash = 0; paused = false;
+    shake = 0; pops = []; hideToast();
+    // Цвета из выбранной темы, чтобы игра не спорила с оформлением приложения
+    const cs = getComputedStyle(stage), v = (n, d) => cs.getPropertyValue(n).trim() || d;
+    C = { accent: v('--accent', '#3fd0cc'), good: v('--good', '#7fe0a6'), ink: v('--ink', '#e9f5f4'), muted: v('--muted', '#9fbcbb'), soft: v('--soft', '#ffc27a') };
     rows = [newRow(-30)];
     $('#n-score').textContent = '0'; $('#n-life').textContent = '●●●';
     running = true; last = performance.now(); raf = requestAnimationFrame(tick);
@@ -2774,50 +2872,73 @@ function close() {
     for (const r of rows) {
       if (!r.passed && r.y >= py - 8) {
         r.passed = true;
-        if (lane === r.real) { score++; speed = Math.min(140, speed + 5); buzz(10); snd.good(); }
-        else { lives--; r.bad = lane; mistakes.push(r); flash = 1; speed = Math.max(55, speed - 12); buzz([30, 50, 30]); snd.bad(); }
+        // Скорость растёт заметно быстрее, чем раньше, и выше потолок
+        if (lane === r.real) { score++; speed = Math.min(220, speed + 7); pops.push({ x: laneX(lane), y: r.y - 30, t: 0 }); buzz(10); snd.good(); }
+        else { lives--; r.bad = lane; mistakes.push(r); flash = 1; shake = 0.35; speed = Math.max(70, speed - 10); showToast(r); buzz([30, 50, 30]); snd.bad(); }
         $('#n-score').textContent = score;
         $('#n-life').textContent = '●'.repeat(Math.max(0, lives)) + '○'.repeat(3 - Math.max(0, lives));
         if (lives <= 0) { draw(py); return end(); }
       }
     }
     rows = rows.filter((r) => r.y < H + 60);
-    flash = Math.max(0, flash - dt * 2);
+    flash = Math.max(0, flash - dt * 2); shake = Math.max(0, shake - dt);
+    pops.forEach((p) => { p.t += dt; p.y += speed * dt - 40 * dt; }); pops = pops.filter((p) => p.t < 0.8);
     draw(py);
     raf = requestAnimationFrame(tick);
   }
   function draw(py) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(160,230,228,.10)'; ctx.lineWidth = 1; ctx.setLineDash([6, 10]);
+    ctx.save(); ctx.clearRect(0, 0, W, H);
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 12 * shake, (Math.random() - 0.5) * 8 * shake);
+    // Три дорожки: тонкие линии цвета темы
+    ctx.globalAlpha = 0.18; ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.setLineDash([6, 10]);
     for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo((W / 3) * i, 0); ctx.lineTo((W / 3) * i, H); ctx.stroke(); }
-    ctx.setLineDash([]);
-    ctx.textAlign = 'center';
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const gw = W / 3 - 6, gh = 52;
     for (const r of rows) {
-      ctx.fillStyle = 'rgba(233,245,244,.8)'; ctx.font = '700 13px -apple-system, Segoe UI, Arial';
-      ctx.fillText('Куда: ' + r.s.b, W / 2, r.y - 28);
+      // Бирка «Куда»: цветной кружок с первой буквой бренда и название
+      const name = r.s.b, col = BRAND[name] || C.accent;
+      ctx.font = '800 16px -apple-system, Segoe UI, Arial'; const nw = ctx.measureText(name).width;
+      ctx.font = '600 14px -apple-system, Segoe UI, Arial'; const kw = ctx.measureText('Куда:').width;
+      const pw = kw + nw + 50, pxl = W / 2 - pw / 2, ty = r.y - gh / 2 - 22;
+      rr(pxl, ty - 15, pw, 30, 15); ctx.fillStyle = 'rgba(255,255,255,.09)'; ctx.fill();
+      ctx.textAlign = 'left'; ctx.fillStyle = C.muted; ctx.fillText('Куда:', pxl + 12, ty + 1);
+      ctx.beginPath(); ctx.arc(pxl + 12 + kw + 15, ty, 10, 0, 7); ctx.fillStyle = col; ctx.fill();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '800 12px -apple-system, Segoe UI, Arial'; ctx.fillText(name[0], pxl + 12 + kw + 15, ty + 0.5);
+      ctx.textAlign = 'left'; ctx.fillStyle = C.ink; ctx.font = '800 16px -apple-system, Segoe UI, Arial'; ctx.fillText(name, pxl + 12 + kw + 30, ty + 1);
+      ctx.textAlign = 'center';
+      // Ворота - адресные строки браузера
+      // Один размер шрифта на весь ряд: иначе мелкий шрифт сам подсказывал бы длинную подделку
+      if (!r.fit || r.fitW !== W) { r.fit = r.labels.map((lab) => fitAddr(lab, gw - 12)); r.fitW = W; r.fs = Math.min(...r.fit.map((f) => f.fs)); }
       r.labels.forEach((lab, i) => {
-        const gw = W / 3 - 10, gx = (W / 3) * i + 5, gh = 40;
-        let fill = '#1f4049', stroke = 'rgba(160,230,228,.25)';
-        if (r.passed && i === r.real) { fill = '#1c5a43'; stroke = '#7fe0a6'; }
-        if (r.passed && r.bad === i) { fill = '#5a4224'; stroke = '#ffc27a'; }
-        rr(gx, r.y - 18, gw, gh, 12); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke();
-        let fs = 13; ctx.font = `600 ${fs}px ui-monospace, Menlo, monospace`;
-        while (ctx.measureText(lab).width > gw - 10 && fs > 7.5) { fs -= 0.5; ctx.font = `600 ${fs}px ui-monospace, Menlo, monospace`; }
-        ctx.fillStyle = '#e9f5f4'; ctx.fillText(lab, gx + gw / 2, r.y + 6);
+        const gx = (W / 3) * i + 3, gy = r.y - gh / 2;
+        const ok = r.passed && i === r.real, bad = r.passed && r.bad === i;
+        rr(gx, gy, gw, gh, 12); ctx.fillStyle = bad ? '#ffe1e4' : ok ? '#dcf7e8' : '#f2f4f6'; ctx.fill();
+        if (ok || bad) { ctx.strokeStyle = bad ? '#ff5a6e' : '#2fbf71'; ctx.lineWidth = 2.5; ctx.stroke(); }
+        const f = r.fit[i], cx = gx + gw / 2; ctx.font = `700 ${r.fs}px ${MONO}`; ctx.fillStyle = bad ? '#a3142b' : '#17212b';
+        f.lines.forEach((l, k) => ctx.fillText(l, cx, r.y + (k - (f.lines.length - 1) / 2) * (r.fs + 3)));
+        if (bad) { // трещина на поддельных воротах
+          ctx.strokeStyle = '#ff5a6e'; ctx.lineWidth = 2; ctx.beginPath();
+          ctx.moveTo(gx + gw * 0.55, gy); ctx.lineTo(gx + gw * 0.45, gy + gh * 0.35); ctx.lineTo(gx + gw * 0.6, gy + gh * 0.6); ctx.lineTo(gx + gw * 0.5, gy + gh); ctx.stroke();
+        }
       });
     }
-    trail.forEach((t, i) => { ctx.beginPath(); ctx.arc(t.x, t.y + (trail.length - i) * 3, 3 + i * 0.5, 0, 7); ctx.fillStyle = `rgba(63,208,204,${(i / trail.length) * 0.35})`; ctx.fill(); });
-    const g = ctx.createRadialGradient(px, py, 2, px, py, 30); g.addColorStop(0, 'rgba(63,208,204,.9)'); g.addColorStop(1, 'rgba(63,208,204,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 30, 0, 7); ctx.fill();
-    ctx.fillStyle = flash > 0 ? '#ffc27a' : '#e9f5f4'; ctx.beginPath(); ctx.arc(px, py, 11, 0, 7); ctx.fill();
+    // «+1» над правильными воротами
+    pops.forEach((p) => { ctx.globalAlpha = 1 - p.t / 0.8; ctx.fillStyle = C.good; ctx.font = '800 18px -apple-system, Segoe UI, Arial'; ctx.fillText('+1', p.x, p.y); });
+    ctx.globalAlpha = 1;
+    // Сигнал цвета темы со шлейфом
+    trail.forEach((t, i) => { ctx.globalAlpha = (i / trail.length) * 0.35; ctx.beginPath(); ctx.arc(t.x, t.y + (trail.length - i) * 3, 3 + i * 0.5, 0, 7); ctx.fillStyle = C.accent; ctx.fill(); });
+    ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(px, py, 26, 0, 7); ctx.fillStyle = C.accent; ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = flash > 0 ? C.soft : C.ink; ctx.beginPath(); ctx.arc(px, py, 11, 0, 7); ctx.fill();
+    ctx.restore();
   }
   function end() {
-    running = false; cancelAnimationFrame(raf);
+    running = false; cancelAnimationFrame(raf); hideToast();
     const best = store.get('net'), rec = score > best; if (rec) store.set('net', score);
     $('#n-best').textContent = Math.max(best, score);
     const el = $('#n-end');
     el.innerHTML = `<h2>${rec ? 'Новый рекорд!' : 'Сигнал заблудился'}</h2><div class="big">${score}</div><p class="near">${nearLine(score, best, rec)}</p>
-      <div class="recap recap--tight">${mistakes.slice(0, 2).map((r) => `<div><b>${esc(r.labels[r.bad])} → настоящий ${esc(r.s.real)}</b>${esc(r.s.whys[Math.max(0, r.s.fake.indexOf(r.labels[r.bad]))])}</div>`).join('')}</div>
+      <div class="recap recap--tight">${mistakes.slice(0, 2).map((r) => `<div><b><code>${hl(r.labels[r.bad], r.s.real)}</code> → ${esc(r.s.real)}</b>${esc(r.s.whys[Math.max(0, r.s.fake.indexOf(r.labels[r.bad]))])}</div>`).join('')}</div>
       <div class="row"><button class="btn" data-c>В меню</button><button class="btn btn--main" id="n-again">Ещё раз</button></div>`;
     el.hidden = false; $('#n-again').onclick = start; el.querySelector('[data-c]').onclick = close;
     buzz([15, 60, 15]); score > 0 ? snd.win() : snd.lose();
@@ -2833,7 +2954,7 @@ function close() {
   $('#n-go').onclick = start;
   games.net = {
     enter() { $('#n-start').hidden = false; $('#n-end').hidden = true; $('#n-best').textContent = store.get('net'); requestAnimationFrame(() => { size(); ctx.clearRect(0, 0, W, H); }); },
-    leave() { running = false; paused = false; cancelAnimationFrame(raf); },
+    leave() { running = false; paused = false; cancelAnimationFrame(raf); hideToast(); },
     pause() { if (running) paused = true; },
     resume() { if (running) { paused = false; last = performance.now(); } },
   };
@@ -3566,7 +3687,7 @@ function close() {
     { name: 'Кит', color: '#a996ff', skill: 0.7, speed: 0.57 },
     { name: 'Сова', color: '#ffc27a', skill: 0.55, speed: 0.48 },
   ];
-  const DURATION = 45, CR = 17, MAXV = 190, ITEM_W = 92, ITEM_H = 40, HIT = 30;
+  const DURATION = 45, CR = 17, MAXV = 190, ITEM_W = 92, ITEM_H = 40, TOUCH = 8;
   const cv = $('#r-canvas'), stage = $('#r-stage'), ctx = cv.getContext('2d'), pad = $('#r-pad'), knob = $('#r-knob');
   let W = 0, H = 0, raf = 0, last = 0, running = false, paused = false;
   let hard = false;
@@ -3649,7 +3770,8 @@ function close() {
     for (let k = 0; k < items.length; k++) {
       const it = items[k];
       for (const c of cars) {
-        if (Math.hypot(it.x - c.x, it.y - c.y) > HIT) continue;
+        // Слово засчитывается, как только машинка коснулась блока, а не когда доехала до его середины
+        if (Math.abs(it.x - c.x) > ITEM_W / 2 + TOUCH || Math.abs(it.y - c.y) > ITEM_H / 2 + TOUCH) continue;
         if (it.theme === c.theme) {
           c.score++;
           if (c.me) { collected.push(it); pops.push({ x: it.x, y: it.y, t: 0, txt: '+1', c: LOOK[my.theme].c }); snd.good(); buzz(10); $('#r-score').textContent = c.score; }
@@ -4318,7 +4440,17 @@ function relayJoin(topic, onMsg, onState) {
   // чтобы позже вместо ботов могли писать живые игроки через сервер.
   const NAMES = ['Лёша', 'Дима', 'Саша', 'Миша', 'Женя', 'Паша', 'Катя', 'Аня', 'Соня', 'Вика', 'Лера', 'Маша'];
   const COLORS = ['#ffb86b', '#7fd6ff', '#9be28a', '#ff9ac2', '#c7a6ff', '#ffe27a'];
-  const TAG = { vague: 'писал расплывчато: «нужна помощь», а какая - не говорил', rush: 'торопил', code: 'просил код из СМС', money: 'просил деньги', link: 'звал по незнакомой ссылке', pass: 'просил логин и пароль', secret: 'просил никому не говорить', gift: 'обещал подарок', dodge: 'ушёл от проверочного вопроса' };
+  const TAG = { vague: 'просил помощи, но не говорил какой', rush: 'торопил', code: 'просил код из СМС', money: 'просил деньги', link: 'звал по незнакомой ссылке', pass: 'просил логин и пароль', secret: 'просил никому не говорить', gift: 'обещал подарок', dodge: 'ушёл от проверочного вопроса', copy: 'списал ответ на вопрос из чата' };
+  // Первое сообщение самозванца иногда ничем не отличается от обычных: так он входит в доверие
+  const CAMO = ['Всем привет! Что задали по истории?', 'Ребят, кто завтра идёт на футбол?', 'Скучно... Кто что делает?', 'Привет! Я тут, просто читаю', 'Кто-нибудь сделал английский?'];
+  // Настоящие друзья тоже иногда пишут «подозрительно»: срочно, секретно, со ссылкой. Но ничего не просят у тебя
+  const NOISY = [
+    'Срочно скиньте дз по матеше, у меня не записано!', 'Быстрее отвечайте, кто в майн сегодня вечером?', 'Гляньте видео на youtube.com, там кот падает с дивана',
+    'Тсс, никому не говорите: готовим Ане сюрприз на день рождения!', 'Кто может помочь с задачей? Вообще не понимаю', 'Срочно! Кто-нибудь видел мой пенал? Он синий',
+    'Ребят, смотрите, мне подарили новый скин!', 'Только не смейтесь: я опять проспал первый урок',
+  ];
+  // Настоящий друг на сложном уровне может не вспомнить ответ. Но он не давит и не торопит
+  const FORGOT = ['Ой, не помню, я тогда болел. Спроси что-нибудь другое', 'Хм, вылетело из головы. Спроси другое, я отвечу', 'Честно не помню. Давай другой вопрос'];
   const SCEN = [
     { goal: 'выманил код из СМС', r: [
       [['Ребят, кто сейчас онлайн? Нужна помощь, это быстро', 'vague'], ['Привет! Есть минутка? Очень нужно', 'vague']],
@@ -4339,16 +4471,28 @@ function relayJoin(topic, onMsg, onState) {
   ];
   // Обычные реплики. Среди них есть «шумные»: тоже срочно или со ссылкой, но безобидные
   const TALK = [
-    'Срочно скиньте дз по матеше, у меня не записано!', 'Кто идёт завтра на футбол после уроков?', 'Гляньте видео на youtube.com, там кот падает с дивана',
+    'Кто идёт завтра на футбол после уроков?',
     'Мама зовёт ужинать, вернусь через полчаса', 'У кого есть лишняя ручка на завтра?', 'Презентация готова, могу показать завтра в школе',
-    'Быстрее отвечайте, кто в майн сегодня вечером?', 'Завтра контрольная или послезавтра?', 'У меня пропала сменка, никто не видел синий пакет?',
+    'Завтра контрольная или послезавтра?', 'У меня пропала сменка, никто не видел синий пакет?',
     'Ахаха, вы видели, что было на перемене?', 'Кто понял задачу номер 5? Объясните завтра', 'Мне подарили новый рюкзак, завтра увидите',
     'Давайте в субботу погуляем в парке', 'У меня температура, скажите классной, что меня не будет', 'Кто дежурит завтра? Не я, надеюсь',
     'Собака съела мою тетрадь, я не шучу', 'Помогите выбрать: пицца или бургер?', 'Не забудьте форму на физру',
     'Я дома, уроки почти готовы', 'Кто смотрел новую серию? Только без спойлеров', 'У нас отменили шестой урок, ура',
     'Папа обещал отвезти нас на каток', 'Скиньте фотку расписания, пожалуйста', 'Стих выучен, спросите меня завтра',
   ];
-  const QA = [['как зовут нашу классную?', 'Марина Сергеевна, ты чего'], ['что вчера было на физре?', 'Кросс бегали, еле дошли до финиша'], ['какой завтра первый урок?', 'Русский. И диктант, кстати'], ['где мы сегодня сидели в столовой?', 'У окна, как всегда'], ['кто дежурил на этой неделе?', 'Мы с тобой, уже не помнишь?']];
+  // Проверочные вопросы. leak - фраза, которой кто-то из друзей случайно выдаёт ответ прямо в чате.
+  // Самозванец читает чат: если ответ уже звучал, он его повторит. Спрашивать надо то, чего в чате не было
+  const QA = [
+    { q: 'как зовут нашу классную?', a: 'Марина Сергеевна, ты чего', leak: 'Марина Сергеевна опять задала два параграфа, жесть' },
+    { q: 'что вчера было на физре?', a: 'Кросс бегали, еле дошли до финиша', leak: 'Ноги до сих пор болят после вчерашнего кросса на физре' },
+    { q: 'какой завтра первый урок?', a: 'Русский. И диктант, кстати', leak: 'Завтра первым русский, там диктант, не забудьте' },
+    { q: 'где мы сегодня сидели в столовой?', a: 'У окна, как всегда', leak: 'В столовой у окна сегодня опять дуло' },
+    { q: 'где мы были на экскурсии в сентябре?', a: 'В планетарии. Ты там чуть не уснул', leak: 'Помните планетарий в сентябре? Хочу туда ещё' },
+    { q: 'как называлась наша команда на квизе?', a: '«Котлетки с пюрешкой», мы же вторые были', leak: '«Котлетки с пюрешкой» снова собираются на квиз?' },
+    { q: 'как зовут мою собаку?', a: 'Бублик. Я его гладил на прошлой неделе' },
+    { q: 'что я тебе подарил на день рождения?', a: 'Наушники. Я в них сейчас сижу' },
+    { q: 'кто дежурил на этой неделе?', a: 'Мы с тобой, уже не помнишь?' },
+  ];
   const DODGE = ['Не до этого сейчас, давай потом', 'Что за вопросы? Просто помогите', 'Ой, не помню. Так вы поможете или нет?'];
   const OFFEND = ['Эй, это правда я! Обидно, между прочим', 'Ты чего? Это же я!', 'Это я, честно. Смотри внимательнее'];
   const RANKS = [[15, 'Гроза самозванцев'], [8, 'Сыщик чата'], [3, 'Внимательный'], [0, 'Новичок']];
@@ -4391,8 +4535,16 @@ function relayJoin(topic, onMsg, onState) {
     const d = document.createElement('div'); d.className = 'im-typing'; d.innerHTML = `${m.n} печатает<span>...</span>`; chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
     for (let k = 0; k < ms / 220; k++) { sfx.type(); await wait(220); }
   }
+  // Проверить можно того, кого ещё не проверяли, или того, кто не вспомнил ответ
+  const canCheck = (m) => G.checks > 0 && (!m.mark || m.mark === 'не помнит');
+  // Три вопроса на выбор. Если ответ на какой-то уже прозвучал в чате, он обязательно среди них: это ловушка
+  function questionOpts() {
+    const left = G.qa.filter((x) => !x.used), leaked = left.filter((x) => x.leaked), rest = left.filter((x) => !x.leaked);
+    return shuffle([...leaked.slice(0, 1), ...rest].slice(0, 3));
+  }
   function paintPeople() {
-    people.innerHTML = G.m.map((m, i) => `<button class="im-p${G.sel === i ? ' sel' : ''}" data-p="${i}" ${G.phase !== 'act' || m.clear ? 'disabled' : ''}>${ava(m)}${m.n}<small class="${m.mark === 'ответа нет' ? 'bad' : ''}">${m.mark || ''}</small></button>`).join('');
+    people.style.setProperty('--n', G.m.length);
+    people.innerHTML = G.m.map((m, i) => `<button class="im-p${G.sel === i ? ' sel' : ''}" data-p="${i}" ${G.phase !== 'act' || m.clear ? 'disabled' : ''}>${ava(m)}${m.n}<small class="${m.mark === 'ответа нет' ? 'bad' : m.mark === 'не помнит' ? 'meh' : ''}">${m.mark || ''}</small></button>`).join('');
     $('#i-lives').textContent = '♥'.repeat(G.lives) + '♡'.repeat(2 - G.lives);
     $('#i-round').textContent = `${Math.max(1, G.round)}/3`;
     $('#i-threat').querySelectorAll('i').forEach((x, k) => x.classList.toggle('on', k < G.round));
@@ -4406,7 +4558,13 @@ function relayJoin(topic, onMsg, onState) {
       return;
     }
     const m = G.m[G.sel];
-    bar.innerHTML = `<p>${m.n}: что делаем?</p><div class="row"><button class="btn" id="i-check" ${G.checks && !m.mark ? '' : 'disabled'}>Проверить вопросом (${G.checks})</button><button class="btn im-acc" id="i-acc">Это самозванец</button></div>`;
+    if (G.asking) {
+      bar.innerHTML = `<p>${m.n}: какой вопрос задать?${G.hard ? '' : ' Лучше то, чего не было в чате'}</p>
+        <div class="im-qs">${G.opts.map((x) => `<button class="btn" data-q="${G.qa.indexOf(x)}">${esc(x.q[0].toUpperCase() + x.q.slice(1))}</button>`).join('')}</div>
+        <button class="btn btn--wide" id="i-cancel">Назад</button>`;
+      return;
+    }
+    bar.innerHTML = `<p>${m.n}: что делаем?</p><div class="row"><button class="btn" id="i-check" ${canCheck(m) ? '' : 'disabled'}>Проверить вопросом (${G.checks})</button><button class="btn im-acc" id="i-acc">Это самозванец</button></div>`;
   }
   const paint = () => { paintPeople(); paintBar(); };
 
@@ -4414,10 +4572,20 @@ function relayJoin(topic, onMsg, onState) {
     G.phase = 'talk'; G.sel = null; G.round++; paint(); padTense(G.round); sfx.round(G.round);
     sys(G.round === 1 ? 'Чат 6 «Б». Вечер' : G.round === 2 ? 'Прошло 10 минут' : 'Самозванец почти у цели', G.round === 3);
     await wait(700);
-    for (const i of shuffle(G.m.map((_, k) => k))) {
+    const order = shuffle(G.m.map((_, k) => k)), friends = order.filter((k) => !G.m[k].imp);
+    // В первых двух раундах один из друзей случайно выдаёт ответ на проверочный вопрос,
+    // ещё один-два пишут «шумное»: похоже на признак, но безобидно
+    const leak = G.leakQ[G.round - 1], leakBy = leak ? friends[0] : -1;
+    const noisyBy = new Set(friends.slice(1, 1 + (G.hard ? 2 : 1)));
+    for (const i of order) {
       const m = G.m[i];
       let text;
-      if (m.imp) { const line = G.scen.r[G.round - 1][G.variant]; text = line[0]; line.slice(1).forEach((t) => G.tags.add(t)); }
+      if (m.imp) {
+        if (G.round === 1 && G.camo) text = CAMO[Math.random() * CAMO.length | 0];
+        else { const line = G.scen.r[G.round - 1][G.variant]; text = line[0]; line.slice(1).forEach((t) => G.tags.add(t)); }
+      }
+      else if (i === leakBy) { text = leak.leak; leak.leaked = true; }
+      else if (noisyBy.has(i)) text = G.noisy.pop();
       else text = G.talk.pop();
       await typing(m, 700 + Math.random() * 600);
       say(m, text); sfx.msg(i); buzz(5);
@@ -4425,12 +4593,15 @@ function relayJoin(topic, onMsg, onState) {
     }
     G.phase = 'act'; paint();
   }
-  async function check(i) {
-    const m = G.m[i], q = G.qa.pop(); G.checks--; G.phase = 'talk'; G.sel = null; paint();
-    say('me', `${m.n}, ${q[0]}`); sfx.ask(); await wait(500);
+  async function check(i, x) {
+    const m = G.m[i]; x.used = true; G.checks--; G.phase = 'talk'; G.sel = null; G.asking = false; paint();
+    say('me', `${m.n}, ${x.q}`); sfx.ask(); await wait(500);
     await typing(m, 900);
-    if (m.imp) { say(m, DODGE[Math.random() * DODGE.length | 0]); m.mark = 'ответа нет'; G.tags.add('dodge'); }
-    else { say(m, q[1]); m.mark = 'ответ верный'; }
+    // Самозванец не знает ответов, но читает чат: если ответ уже звучал, он его повторит
+    if (m.imp && x.leaked) { say(m, x.a); m.mark = 'ответ верный'; G.tags.add('copy'); }
+    else if (m.imp) { say(m, DODGE[Math.random() * DODGE.length | 0]); m.mark = 'ответа нет'; G.tags.add('dodge'); }
+    else if (G.hard && !x.leaked && Math.random() < 0.3) { say(m, FORGOT[Math.random() * FORGOT.length | 0]); m.mark = 'не помнит'; }
+    else { say(m, x.a); m.mark = 'ответ верный'; }
     sfx.msg(i); await wait(400);
     G.phase = 'act'; paint();
   }
@@ -4449,38 +4620,49 @@ function relayJoin(topic, onMsg, onState) {
     let score = 0;
     if (won) {
       score = [300, 200, 100][G.round - 1] + G.lives * 50 + G.checks * 50;
+      if (G.hard) score = Math.round(score * 1.5);
       store.set('imp_wins', wins); store.set('imp_streak', store.get('imp_streak') + 1);
       if (score > store.get('imp_best')) store.set('imp_best', score);
       sfx.caught(); buzz([30, 50, 30, 50, 120]);
     } else { store.set('imp_streak', 0); sfx.lost(); buzz([200, 80, 200]); }
     award('imp', { won });
     const why = [...G.tags].map((t) => `<li>${TAG[t]}</li>`).join('');
-    endEl.innerHTML = `<div class="im-big${won ? ' glitch' : ''}" style="--c:${imp.c}">${imp.n[0]}</div>
-      <h2>${won ? 'Самозванец пойман!' : 'Самозванец добился своего'}</h2>
-      <p>${won ? `Чужой писал с аккаунта <b>«${imp.n}»</b>. Настоящий хозяин аккаунта ничего не знал.` : `Он писал с аккаунта <b>«${imp.n}»</b>. Самозванец ${G.scen.goal}.`}</p>
-      ${won ? `<div class="big">${score}</div><div class="chips"><span class="chip">рекорд: <b>${store.get('imp_best')}</b></span><span class="chip">серия: <b>${store.get('imp_streak')}</b></span><span class="chip">${rankOf(wins)}</span></div>` : ''}
-      <p style="margin-bottom:4px;color:var(--ink)"><b>Что его выдавало:</b></p><ul class="im-why">${why}</ul>
-      <p class="im-tip">В жизни так же: если друг пишет странно, позвони ему или спроси то, что знает только он.</p>
-      <button class="btn btn--main btn--wide" id="i-again">${won ? 'Новый чат' : 'Попробовать ещё раз'}</button>`;
+    // Итог коротко и по центру: кто это был, счёт, что его выдавало
+    endEl.innerHTML = `<div class="im-end">
+      <div class="im-big${won ? ' glitch' : ''}" style="--c:${imp.c}">${imp.n[0]}</div>
+      <h2>${won ? 'Самозванец пойман!' : 'Самозванец победил'}</h2>
+      <p>Под именем <b>«${imp.n}»</b> писал чужой${won ? '' : `. Он ${G.scen.goal}`}</p>
+      ${won ? `<div class="big">${score}</div><div class="chips">${G.hard ? '<span class="chip">×1,5</span>' : ''}<span class="chip">рекорд <b>${store.get('imp_best')}</b></span><span class="chip">${rankOf(wins)}</span></div>` : ''}
+      <div class="im-card">${why ? `<b>Что его выдало</b><ul class="im-why">${why}</ul>` : '<p class="im-tip" style="margin:0">Ты поймал его раньше, чем он себя выдал</p>'}${won || !why ? '' : '<p class="im-tip">Если друг пишет странно, позвони ему</p>'}</div>
+      <button class="btn btn--main btn--wide" id="i-again">${won ? 'Новый чат' : 'Ещё раз'}</button></div>`;
     endEl.hidden = false;
     $('#i-again').onclick = start;
   }
+  let hardMode = false;
   function start() {
     tok++; paused = false;
-    const names = shuffle(NAMES).slice(0, 4), cols = shuffle(COLORS), impIdx = Math.random() * 4 | 0;
-    G = { m: names.map((n, i) => ({ n, c: cols[i], imp: i === impIdx })), scen: SCEN[Math.random() * SCEN.length | 0], variant: Math.random() * 2 | 0,
-      talk: shuffle(TALK), qa: shuffle(QA), round: 0, lives: 2, checks: 2, sel: null, phase: 'talk', tags: new Set() };
+    // Обычный: четверо в чате. Сложный: пятеро, самозванец всегда маскируется, друзья иногда не помнят ответ
+    const n = hardMode ? 5 : 4, names = shuffle(NAMES).slice(0, n), cols = shuffle(COLORS), impIdx = Math.random() * n | 0;
+    const qa = shuffle(QA).map((x) => ({ ...x, used: false, leaked: false }));
+    G = { m: names.map((nm, i) => ({ n: nm, c: cols[i], imp: i === impIdx })), scen: SCEN[Math.random() * SCEN.length | 0], variant: Math.random() * 2 | 0,
+      talk: shuffle(TALK), noisy: shuffle(NOISY), qa, leakQ: qa.filter((x) => x.leak).slice(0, 2), hard: hardMode, camo: hardMode || Math.random() < 0.5,
+      round: 0, lives: 2, checks: 2, sel: null, asking: false, opts: [], phase: 'talk', tags: new Set() };
     chat.innerHTML = ''; startEl.hidden = true; endEl.hidden = true; padStart(); playRound();
   }
   people.addEventListener('click', (e) => {
     const b = e.target.closest('[data-p]'); if (!b || !G || G.phase !== 'act') return;
-    const i = +b.dataset.p; G.sel = G.sel === i ? null : i; snd.tap(); paint();
+    const i = +b.dataset.p; G.sel = G.sel === i ? null : i; G.asking = false; snd.tap(); paint();
   });
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || !G || G.phase !== 'act') return;
-    if (b.id === 'i-next') playRound(); else if (b.id === 'i-check') check(G.sel); else if (b.id === 'i-acc') accuse(G.sel);
+    if (b.id === 'i-next') playRound();
+    else if (b.id === 'i-check') { G.asking = true; G.opts = questionOpts(); snd.tap(); paintBar(); }
+    else if (b.id === 'i-cancel') { G.asking = false; paintBar(); }
+    else if (b.dataset.q !== undefined) check(G.sel, G.qa[+b.dataset.q]);
+    else if (b.id === 'i-acc') accuse(G.sel);
   });
-  $('#i-go').addEventListener('click', start);
+  $('#i-go').addEventListener('click', () => { hardMode = false; start(); });
+  $('#i-hard').addEventListener('click', () => { hardMode = true; start(); });
   games.imp = {
     enter() {
       tok++; padStop(); G = null; chat.innerHTML = ''; people.innerHTML = ''; bar.innerHTML = ''; endEl.hidden = true; startEl.hidden = false;
@@ -4694,6 +4876,16 @@ function relayJoin(topic, onMsg, onState) {
         break; }
       case 'grass': {
         c.fillStyle = '#14251b'; c.fillRect(x, y, w, h); speck(520, 'rgba(110,190,120,.10)'); speck(200, 'rgba(0,0,0,.18)');
+        // травинки, опавшие листья и лужи, в которых отражаются фонари
+        c.strokeStyle = 'rgba(120,200,130,.16)'; c.lineWidth = 1.5;
+        for (let i = 0; i < 700; i++) { const gx = x + rn() * w, gy = y + rn() * h; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + (rn() - 0.5) * 5, gy - 4 - rn() * 5); c.stroke(); }
+        const LEAF = ['#c9773a', '#a8552c', '#d9a441', '#7a5a30'];
+        for (let i = 0; i < 90; i++) { c.save(); c.translate(x + rn() * w, y + rn() * h); c.rotate(rn() * 6.3); c.globalAlpha = 0.55; c.fillStyle = LEAF[rn() * 4 | 0]; c.beginPath(); c.ellipse(0, 0, 4, 2.2, 0, 0, 7); c.fill(); c.restore(); }
+        [[2300, 560, 46, 16], [2420, 1070, 38, 13], [2205, 900, 30, 11]].forEach(([px, py, rx, ry]) => {
+          c.fillStyle = 'rgba(14,22,44,.9)'; c.beginPath(); c.ellipse(px, py, rx, ry, 0, 0, 7); c.fill();
+          c.fillStyle = 'rgba(255,217,138,.2)'; c.beginPath(); c.ellipse(px + rx * 0.25, py - ry * 0.2, rx * 0.35, ry * 0.3, 0, 0, 7); c.fill();
+        });
+        c.fillStyle = 'rgba(90,120,200,.06)'; c.fillRect(x, y, w, h); // холодный лунный свет
         c.fillStyle = '#2b2a35'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(x + 40 + i * 42, 646 + Math.sin(i) * 10, 17, 11, 0, 0, 7); c.fill(); }
         for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(x + 330 + Math.sin(i * 2) * 14, 700 + i * 36, 15, 11, 0, 0, 7); c.fill(); }
         break; }
@@ -4758,7 +4950,42 @@ function relayJoin(topic, onMsg, onState) {
     c.fillStyle = '#3a3344'; for (let xx = y.x - 10; xx < y.x + y.w + 10; xx += 22) { c.fillRect(xx, y.y - 14, 6, 14); c.fillRect(xx, y.y + y.h, 6, 14); }
     for (let yy = y.y; yy < y.y + y.h; yy += 22) { c.fillRect(y.x + y.w, yy, 14, 6); if (yy < 590 || yy > 700) c.fillRect(y.x - 14, yy, 14, 6); }
     c.fillStyle = '#5a5f78'; c.fillRect(y.x + y.w, 836, 14, 90); c.fillStyle = '#ffd24a'; for (let i = 0; i < 4; i++) c.fillRect(y.x + y.w + 2, 842 + i * 22, 10, 8);
-    [[2380, 600], [2380, 980]].forEach(([lx, ly]) => { c.fillStyle = '#20202c'; c.beginPath(); c.arc(lx, ly, 7, 0, 7); c.fill(); c.fillStyle = '#ffd98a'; c.beginPath(); c.arc(lx, ly, 4, 0, 7); c.fill(); });
+    // фонарные столбы с тенью
+    [[2380, 600], [2380, 980]].forEach(([lx, ly]) => {
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(lx + 10, ly + 14, 16, 7, 0, 0, 7); c.fill();
+      c.fillStyle = '#2a2836'; c.beginPath(); c.arc(lx, ly, 11, 0, 7); c.fill();
+      c.fillStyle = '#4a4658'; c.beginPath(); c.arc(lx, ly, 8, 0, 7); c.fill();
+      c.fillStyle = '#ffe2a0'; c.beginPath(); c.arc(lx, ly, 5, 0, 7); c.fill();
+    });
+    // песочница с забытым ведёрком
+    c.fillStyle = 'rgba(0,0,0,.35)'; rrf(c, 2190, 458, 96, 74, 6);
+    c.fillStyle = '#4a3a2a'; rrf(c, 2186, 452, 96, 74, 6); c.fillStyle = '#8a7350'; rrf(c, 2192, 458, 84, 62, 4);
+    c.fillStyle = 'rgba(0,0,0,.15)'; for (let i = 0; i < 40; i++) c.fillRect(2194 + rn() * 80, 460 + rn() * 58, 2, 2);
+    c.fillStyle = '#c9304a'; c.beginPath(); c.arc(2258, 500, 7, 0, 7); c.fill(); c.fillStyle = '#7a1424'; c.beginPath(); c.arc(2258, 500, 4, 0, 7); c.fill();
+    // старые качели
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(2478, 528, 64, 8);
+    c.fillStyle = '#3a3344'; c.fillRect(2470, 512, 8, 22); c.fillRect(2540, 512, 8, 22); c.fillRect(2470, 512, 78, 6);
+    c.strokeStyle = 'rgba(200,200,215,.45)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(2492, 518); c.lineTo(2492, 544); c.moveTo(2526, 518); c.lineTo(2526, 544); c.stroke();
+    c.fillStyle = '#7a5a3a'; c.fillRect(2486, 544, 46, 7);
+  }
+  // Двор живёт: низко ползёт туман и ветер несёт листья. На слабых телефонах не рисуем
+  const MIST = [], YLEAF = [];
+  function drawYard(T, x0, y0, vw, vh) {
+    const Y = RN.yard; if (QL || Y.x > x0 + vw || Y.x + Y.w < x0 || Y.y > y0 + vh || Y.y + Y.h < y0) return;
+    if (!MIST.length) {
+      for (let i = 0; i < 7; i++) MIST.push({ y: Y.y + 80 + i * 140, p: Math.random() * 7, r: 120 + Math.random() * 80, sp: 6 + Math.random() * 6 });
+      for (let i = 0; i < 14; i++) YLEAF.push({ x: Math.random(), y: Math.random(), p: Math.random() * 7, sp: 0.02 + Math.random() * 0.03, col: ['#c9773a', '#a8552c', '#d9a441', '#7a5a30'][i % 4] });
+    }
+    cx.save(); cx.beginPath(); cx.rect(Y.x, Y.y, Y.w, Y.h); cx.clip();
+    MIST.forEach((m) => {
+      const mx = Y.x + ((m.p * 60 + T * m.sp) % (Y.w + 2 * m.r)) - m.r, g = cx.createRadialGradient(mx, m.y, 0, mx, m.y, m.r);
+      g.addColorStop(0, 'rgba(180,190,220,.07)'); g.addColorStop(1, 'rgba(180,190,220,0)'); cx.fillStyle = g; cx.fillRect(mx - m.r, m.y - m.r, m.r * 2, m.r * 2);
+    });
+    YLEAF.forEach((l) => {
+      const t = T * l.sp + l.p, lx = Y.x + ((l.x + t * 0.5) % 1) * Y.w, ly = Y.y + ((l.y + t) % 1) * Y.h;
+      cx.save(); cx.translate(lx + Math.sin(T * 1.3 + l.p) * 10, ly); cx.rotate(T * 1.5 + l.p); cx.globalAlpha = 0.75; cx.fillStyle = l.col; cx.beginPath(); cx.ellipse(0, 0, 4.5, 2.4, 0, 0, 7); cx.fill(); cx.restore();
+    });
+    cx.restore();
   }
   function furn(c, o, rn) {
     const [x, y, w, h, k] = o;
@@ -4876,7 +5103,8 @@ function relayJoin(topic, onMsg, onState) {
   let VW = 0, VH = 0, SC = 1, DPR = 1, FS = 0.5, QL = 0, slowT = 0, fdt = 0.016, raf = 0, lastT = 0, active = false, paused = false;
   const ME = () => G.ps.get(G.me);
   const P = (id) => G && G.ps.get(id);
-  const flick = (T, i) => { const v = Math.sin(T * 13 + i * 7) * Math.sin(T * 3.1 + i); return v > 0.9 ? 0.4 : 0.88 + 0.12 * Math.sin(T * 40 + i); };
+  // Свет ламп медленно «дышит», без резких вспышек и мигания: мигание многих пугает и может быть опасно
+  const flick = (T, i) => 0.94 + 0.06 * Math.sin(T * 0.9 + i * 1.7);
   function visR(p) { if (!p.alive) return 9999; return G.sab && G.sab.s === 'lights' && p.role === 'd' ? VIS_DARK : VIS; }
   function resize() {
     const r = stage.getBoundingClientRect(); if (!r.width) return;
@@ -4886,11 +5114,15 @@ function relayJoin(topic, onMsg, onState) {
     SC = clamp(Math.min(VW, VH * 0.75) / 520, 0.55, 1.15);
   }
   window.addEventListener('resize', () => { if (active) resize(); });
+  // Лучи обзора останавливаются точно на границе стены. Раньше они шагали по 8 пикселей и заглядывали
+  // в стену на 16 вдоль луча, из-за чего край тени у стен был «пилой». Заглядывание в стену теперь
+  // делает ровная обводка края при отрисовке тумана, на одинаковую глубину
   function lightPoly(x, y, r) {
-    const pts = [], N = 132;
+    const pts = [], N = QL ? 120 : 180;
     for (let i = 0; i < N; i++) {
-      const a = i / N * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); let d = 0;
-      while (d < r) { d += 8; if (!sightAt(x + dx * d, y + dy * d)) { d += 16; break; } }
+      const a = i / N * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); let d = 0, hit = false;
+      while (d < r) { d += 8; if (!sightAt(x + dx * d, y + dy * d)) { hit = true; break; } }
+      if (hit) { let lo = d - 8, hi = d; for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (sightAt(x + dx * m, y + dy * m)) lo = m; else hi = m; } d = lo; }
       d = Math.min(d, r); pts.push([x + dx * d, y + dy * d]);
     }
     return pts;
@@ -4909,6 +5141,41 @@ function relayJoin(topic, onMsg, onState) {
       cx.fillStyle = g; cx.fillRect(lx - lr, ly - lr, lr * 2, lr * 2);
     });
     cx.globalCompositeOperation = 'source-over';
+  }
+  // Пылинки в свете ламп: медленно плывут, видны только там, где светло
+  const DUST = [];
+  function drawDust(T, x0, y0, vw, vh) {
+    if (QL) return;
+    if (!DUST.length) LAMPS.forEach(([lx, ly, lr], i) => { for (let k = 0; k < 7; k++) DUST.push({ i, lx, ly, r: lr * (0.15 + Math.random() * 0.45), p: Math.random() * 7, sp: 0.08 + Math.random() * 0.12, sz: 0.8 + Math.random() * 1.4 }); });
+    const k = G && G.sab && G.sab.s === 'lights' ? 0.2 : 1;
+    cx.globalCompositeOperation = 'lighter';
+    DUST.forEach((d) => {
+      if (d.lx + d.r < x0 || d.lx - d.r > x0 + vw || d.ly + d.r < y0 || d.ly - d.r > y0 + vh) return;
+      const a = d.p + T * d.sp, x = d.lx + Math.cos(a) * d.r, y = d.ly + Math.sin(a * 1.3) * d.r * 0.7 - ((T * 6 + d.p * 40) % 30);
+      cx.fillStyle = `rgba(255,214,160,${(0.35 + 0.25 * Math.sin(T * 2 + d.p * 5)) * k})`;
+      cx.beginPath(); cx.arc(x, y, d.sz, 0, 7); cx.fill();
+    });
+    cx.globalCompositeOperation = 'source-over';
+  }
+  // Виньетка и зерно, как на старой камере: углы темнее, картинка чуть «шумит»
+  let moodV = null, moodN = null, moodW = 0, moodH = 0;
+  function drawMood(T) {
+    const W = cv.width, H = cv.height;
+    if (!moodV || moodW !== W || moodH !== H) {
+      moodW = W; moodH = H; moodV = document.createElement('canvas'); moodV.width = W; moodV.height = H;
+      const v = moodV.getContext('2d'), g = v.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(4,2,10,.55)'); v.fillStyle = g; v.fillRect(0, 0, W, H);
+    }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.drawImage(moodV, 0, 0);
+    if (QL) return;
+    if (!moodN) {
+      moodN = document.createElement('canvas'); moodN.width = moodN.height = 128; const n = moodN.getContext('2d'), im = n.createImageData(128, 128);
+      for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+      n.putImageData(im, 0, 0); moodN.pat = cx.createPattern(moodN, 'repeat');
+    }
+    const ox = (Math.random() * 128) | 0, oy = (Math.random() * 128) | 0;
+    cx.globalAlpha = 0.045; cx.translate(-ox, -oy); cx.fillStyle = moodN.pat; cx.fillRect(ox, oy, W, H);
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1;
   }
   function drawLeds(T) {
     const k = T * 3 | 0;
@@ -4963,7 +5230,16 @@ function relayJoin(topic, onMsg, onState) {
     const world = () => cx.setTransform(s, 0, 0, s, W / 2 - camX * s, H / 2 - camY * s);
     world();
     const vw = VW / SC, vh = VH / SC, x0 = camX - vw / 2, y0 = camY - vh / 2;
-    drawMap(x0, y0, vw, vh); drawLamps(T, x0, y0, vw, vh);
+    drawMap(x0, y0, vw, vh);
+    // Вечер темнеет: к 21:00 школа заметно темнее, а лампы на её фоне кажутся теплее
+    const eve = Math.min(1, G.c / 360); if (eve > 0) { cx.fillStyle = `rgba(6,4,18,${0.28 * eve})`; cx.fillRect(x0, y0, vw, vh); }
+    drawLamps(T, x0, y0, vw, vh); drawDust(T, x0, y0, vw, vh); drawYard(T, x0, y0, vw, vh);
+    // Тёплый ореол вокруг своего зверька, будто в руке фонарик
+    if (me.alive) {
+      const k = G.sab && G.sab.s === 'lights' ? 0.6 : 1, g = cx.createRadialGradient(me.x, me.y, 0, me.x, me.y, 130);
+      g.addColorStop(0, `rgba(255,196,130,${0.1 * k})`); g.addColorStop(1, 'rgba(255,196,130,0)');
+      cx.globalCompositeOperation = 'lighter'; cx.fillStyle = g; cx.fillRect(me.x - 130, me.y - 130, 260, 260); cx.globalCompositeOperation = 'source-over';
+    }
     // кнопка собрания, подсветка заданий и поломок
     const pl = 0.5 + 0.5 * Math.sin(T * 5);
     cx.fillStyle = '#7a0f22'; cx.beginPath(); cx.arc(EMG.x, EMG.y + 2, 13, 0, 7); cx.fill(); cx.fillStyle = `rgb(${220 + pl * 35 | 0},50,80)`; cx.beginPath(); cx.arc(EMG.x, EMG.y, 12, 0, 7); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.beginPath(); cx.arc(EMG.x - 4, EMG.y - 4, 3, 0, 7); cx.fill();
@@ -4992,12 +5268,15 @@ function relayJoin(topic, onMsg, onState) {
       fx.setTransform(s * FS, 0, 0, s * FS, (W / 2 - camX * s) * FS, (H / 2 - camY * s) * FS); fx.globalCompositeOperation = 'destination-out';
       const g = fx.createRadialGradient(me.x, me.y, vr * 0.15, me.x, me.y, vr); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.72, 'rgba(0,0,0,.94)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       fx.fillStyle = g; fx.beginPath(); lightPoly(me.x, me.y, vr).forEach(([px, py], i) => i ? fx.lineTo(px, py) : fx.moveTo(px, py)); fx.closePath(); fx.fill();
+      // Ровная кайма: стены у края обзора видны на одинаковую глубину, без зубцов
+      fx.strokeStyle = g; fx.lineWidth = 28; fx.lineJoin = 'round'; fx.stroke();
       cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(fog, 0, 0, W, H);
     } else { cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = 'rgba(70,100,220,.10)'; cx.fillRect(0, 0, W, H); }
     world();
     drawLeds(T); if (me.alive) drawEyes(T, me);
     cx.font = '800 11px ' + FONT; cx.textAlign = 'center'; cx.lineWidth = 3; cx.strokeStyle = 'rgba(0,0,0,.75)'; cx.lineJoin = 'round';
     shown.forEach((p) => { const y = p.y - (p.kind === 'bunny' ? 52 : p.kind === 'fox' ? 42 : 38); cx.strokeText(p.nick, p.x, y); cx.fillStyle = me.role === 'g' && p.role === 'g' ? '#ff6fa0' : p.alive ? '#fff' : '#bcd0ff'; cx.fillText(p.nick, p.x, y); });
+    drawMood(T);
     // стрелки к поломке
     if (G.sab && me.alive) {
       cx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -5022,7 +5301,41 @@ function relayJoin(topic, onMsg, onState) {
     vote() { snd.tone(300, 0.07, 'square', 0.05); snd.tone(450, 0.09, 'square', 0.05, 0.07); },
     msg() { snd.tone(880, 0.05, 'sine', 0.04, 0, 1100); },
     clank() { snd.tone(180, 0.12, 'square', 0.05, 0, 90); snd.burst(0.12, 2500, 900, 3, 0.04); },
+    // Задание выполнено: тёплое восходящее «дзынь», его хочется услышать снова
+    done() { [659.25, 783.99, 1046.5].forEach((f, i) => snd.tone(f, 0.35, 'sine', 0.045, i * 0.09)); snd.tone(1318.5, 0.7, 'triangle', 0.018, 0.3); },
+    // Раскрытие роли: защитнику светлый аккорд, глитчу низкий тревожный с цифровым треском
+    role(g) {
+      if (g) { [55, 58.3, 82.4].forEach((f) => snd.tone(f, 2.2, 'sawtooth', 0.03, 0, f * 0.97)); for (let i = 0; i < 6; i++) snd.tone(300 + Math.random() * 1600, 0.04, 'square', 0.02, 0.3 + i * 0.07); }
+      else [261.6, 329.6, 392, 523.25].forEach((f, i) => snd.tone(f, 1.8, 'sine', 0.035, i * 0.06));
+    },
   };
+  // Свой голос у каждого прибора: открыл задание - и слышно, что перед тобой. loop - тихий фон, пока панель открыта
+  const tn = (f, d, type, v, at, to) => snd.tone(f, d, type, v, at, to);
+  const BLIP = () => { tn(1320, 0.05, 'sine', 0.03); tn(1760, 0.06, 'sine', 0.025, 0.07); };
+  const TSND = {
+    board: { open() { snd.burst(0.18, 5200, 3800, 6, 0.02); } }, // скрип мела по доске
+    site: { open: BLIP }, msgs: { open: BLIP }, friend: { open: BLIP }, code: { open: BLIP }, report: { open: BLIP }, files: { open: BLIP }, privacy: { open: BLIP },
+    update: { open: BLIP, loop: [() => tn(2400, 0.02, 'square', 0.006), 900] }, // ноутбук тихо пощёлкивает
+    wifi: { open() { [0, 0.12, 0.24].forEach((t, i) => tn(900 + i * 300, 0.07, 'sine', 0.025, t)); } },
+    wires: { open() { snd.burst(0.12, 6000, 2000, 3, 0.03); }, loop: [() => tn(100, 0.6, 'sawtooth', 0.006), 550] }, // искра и гул тока
+    dial: { loop: [() => snd.burst(0.5, 2600, 2200, 0.7, 0.008), 480] }, // шум эфира
+    scan: { open() { tn(300, 0.9, 'sine', 0.03, 0, 900); tn(1500, 0.08, 'square', 0.015, 0.95); } }, // сканер проходит снизу вверх
+    card: { open() { tn(1050, 0.07, 'square', 0.02); } }, // считыватель ждёт пропуск
+    fuse: { open() { tn(120, 0.15, 'square', 0.04, 0, 70); }, loop: [() => tn(50, 0.6, 'sawtooth', 0.007), 560] }, // щиток гудит
+    lights: { open() { tn(120, 0.15, 'square', 0.04, 0, 70); }, loop: [() => tn(50, 0.6, 'sawtooth', 0.007), 560] },
+    server: { loop: [() => snd.burst(0.6, 900, 700, 0.6, 0.012), 560] }, // вентиляторы стойки
+    cool: { loop: [() => snd.burst(0.6, 1200, 900, 0.6, 0.014), 560] },
+    crit: { loop: [() => tn(1800, 0.5, 'sine', 0.006), 520] }, // тонкий писк перегрева
+    fish: { loop: [() => tn(500 + Math.random() * 400, 0.05, 'sine', 0.018, 0, 1100), 900] }, // пузырьки в аквариуме
+    books: { open() { snd.burst(0.2, 2500, 900, 1, 0.03); } }, // шелест страниц
+    ball: { open() { tn(150, 0.2, 'sine', 0.05, 0, 80); tn(150, 0.18, 'sine', 0.03, 0.45, 80); } }, // мяч стукнул в пустом зале
+    flowers: { loop: [() => snd.burst(0.5, 3000, 2600, 0.5, 0.006), 520] }, // вода журчит
+  };
+  function taskVoice(g) {
+    const v = TSND[g]; if (!v) return;
+    if (v.open) v.open();
+    if (v.loop) { const [fn, ms] = v.loop, id = setInterval(() => { if (!paused) fn(); }, ms); pstop.push(() => clearInterval(id)); }
+  }
   // Шаги звучат по-разному: трава, ковёр, металл подвала и обычный пол
   function stepSnd(me) {
     const f = roomOf(me.x, me.y).f;
@@ -5489,12 +5802,21 @@ function relayJoin(topic, onMsg, onState) {
     return null;
   }
   const setI = (b, v) => { const i = b.querySelector('i'); if (i && i.textContent !== String(v)) i.textContent = v; };
+  // Список заданий по умолчанию свёрнут: заголовок и одна строка «Дальше». Раскрывается нажатием, выбор запоминается
+  const tasksOpen = () => { try { return localStorage.getItem('echo.glitch.tasksOpen') === '1'; } catch (e) { return false; } };
   function renderTasks() {
-    const me = ME(), el = $('#gl-tlist');
-    const rows = me.tasks.map((id) => `<div class="${me.role === 'd' && me.done.has(id) ? 'd' : ''}">${RN[STI[id].r].s || RN[STI[id].r].n}: ${STI[id].n}</div>`).join('');
-    el.innerHTML = me.role === 'g' ? '<b>Притворяйся, что делаешь</b>' + rows : `<b>Задания ${me.done.size}/${me.tasks.length}</b>` + rows;
+    const me = ME(), el = $('#gl-tlist'), isD = me.role === 'd';
+    if (G && !G.tlInit) { G.tlInit = 1; el.classList.toggle('min', !tasksOpen()); }
+    const place = (id) => RN[STI[id].r].s || RN[STI[id].r].n;
+    const rows = me.tasks.map((id) => { const d = isD && me.done.has(id); return `<div class="${d ? 'd' : ''}">${d ? '<span class="ok">✓</span>' : ''}${place(id)}: ${STI[id].n}</div>`; }).join('');
+    const left = me.tasks.filter((id) => !(isD && me.done.has(id))), here = G && left.find((id) => STI[id].r === G.curRoom), nx = here || left[0];
+    const arrow = `<i>${el.classList.contains('min') ? '▾' : '▴'}</i>`;
+    const next = nx ? `<p class="nx">Дальше: ${place(nx)} · ${STI[nx].n}</p>` : isD ? '<p class="nx">Все задания готовы!</p>' : '';
+    el.innerHTML = (isD ? `<b>Задания ${me.done.size}/${me.tasks.length}${arrow}</b>` : `<b>Притворяйся, что делаешь${arrow}</b>`) + next + rows;
   }
-  $('#gl-tlist').addEventListener('click', () => $('#gl-tlist').classList.toggle('min'));
+  const toggleTasks = () => { const el = $('#gl-tlist'), open = el.classList.toggle('min') === false; try { localStorage.setItem('echo.glitch.tasksOpen', open ? '1' : '0'); } catch (e) {} if (G) renderTasks(); };
+  $('#gl-tlist').addEventListener('click', toggleTasks);
+  $('#gl-tlist').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTasks(); } });
   function hudStep(dt, force) {
     G.tick.hud -= dt; if (!force && G.tick.hud > 0) return; G.tick.hud = 0.1;
     const me = ME();
@@ -5502,7 +5824,15 @@ function relayJoin(topic, onMsg, onState) {
     if (G.phase === 'play' && G.bigUntil && G.c >= G.bigUntil) { G.bigUntil = 0; bigEl.hidden = true; }
     const pct = G.tasksTotal ? Math.round(G.tasksDone / G.tasksTotal * 100) : 0;
     $('#gl-tbar').style.width = pct + '%'; $('#gl-tbtx').textContent = 'ЗАДАНИЯ ' + pct + '%';
-    G.curRoom = roomOf(me.x, me.y).id;
+    const was = G.curRoom; G.curRoom = roomOf(me.x, me.y).id;
+    // Вошёл в новую комнату: мягко показываем её название и обновляем строку «Дальше»
+    if (was !== G.curRoom) {
+      if (was && G.curRoom !== 'hall' && G.phase === 'play') { const rs = $('#gl-roomsign'); rs.textContent = RN[G.curRoom].n; rs.classList.remove('on'); void rs.offsetWidth; rs.classList.add('on'); }
+      renderTasks();
+    }
+    // Часы вечера: за шесть минут игры время идёт с 18:00 до 21:00
+    const mins = 18 * 60 + Math.min(180, Math.floor(G.c / 2)), clock = `${mins / 60 | 0}:${String(mins % 60).padStart(2, '0')}`;
+    const ck = $('#gl-clock'); if (ck.textContent !== clock) ck.textContent = clock;
     const role = $('#gl-role'); role.textContent = (me.alive ? (me.role === 'g' ? 'Глитч' : 'Защитник') : 'Призрак') + ' · ' + RN[G.curRoom].n; role.classList.toggle('g', me.role === 'g');
     const crit = $('#gl-crit'); crit.hidden = !G.sab || G.phase !== 'play';
     if (G.sab) crit.textContent = G.sab.s === 'crit' ? `Перегрев сервера! Пульты в серверной и архиве · ${Math.max(0, Math.ceil(G.sab.until - G.c))}` : 'Свет погас. Щиток в котельной';
@@ -5517,7 +5847,7 @@ function relayJoin(topic, onMsg, onState) {
     const scd = G.sab ? 0 : Math.max(0, Math.ceil(G.sabReady - G.c)); B.sab.disabled = !(G.phase === 'play' && !G.sab && scd <= 0); setI(B.sab, scd > 0 ? scd : '');
     B.rep.disabled = !(play && me.alive && (nearBody(me) || canEmg(me)));
     B.use.disabled = !(play && useTarget(me));
-    const mood = G.phase === 'end' ? '' : G.phase === 'meet' ? 'meet' : G.sab && G.sab.s === 'crit' ? 'alarm' : inBase(me) ? 'base' : 'school';
+    const mood = G.phase === 'end' ? '' : G.phase === 'meet' ? 'meet' : G.sab && G.sab.s === 'crit' ? 'alarm' : inBase(me) ? 'base' : roomOf(me.x, me.y).id === 'yard' ? 'yard' : 'school';
     if (mood && G.mood !== mood) { G.mood = mood; snd.ambient({ style: 'g-' + mood }); }
     if (G.phase === 'meet') meetTick();
   }
@@ -5581,7 +5911,8 @@ function relayJoin(topic, onMsg, onState) {
   function hold(btn, fn) { btn.onpointerdown = (e) => { try { btn.setPointerCapture(e.pointerId); } catch (err) {} fn(true); }; btn.onpointerup = btn.onpointercancel = () => fn(false); }
   function runMG(g, title, sub, done) {
     const k = taskCard(title, sub); let fired = false;
-    MG[g](k, () => { if (fired || !k.alive()) return; fired = true; k.el.classList.add('win'); snd.good(); buzz(15); const tk = k.tk; setTimeout(() => { if (tk === ptok) closePanel(); done(); }, 420); });
+    taskVoice(g);
+    MG[g](k, () => { if (fired || !k.alive()) return; fired = true; k.el.classList.add('win'); S.done(); buzz(15); const tk = k.tk; setTimeout(() => { if (tk === ptok) closePanel(); done(); }, 420); });
   }
   const openTask = (st) => runMG(st.id, st.n, SUB[st.id], () => act({ k: 'task', st: st.id }));
   function openFix(part) { runMG(part === 'lights' ? 'lights' : 'crit', part === 'lights' ? 'Щиток' : 'Пульт охлаждения', SUB[part === 'lights' ? 'lights' : 'crit'], () => act({ k: 'fix', part })); fixOpen = true; }
@@ -5918,7 +6249,7 @@ function relayJoin(topic, onMsg, onState) {
     bigEl.className = 'gl-big ' + (g ? 'gli' : 'def');
     bigEl.innerHTML = `<p>Игроков: ${G.list.length} · глитчей: ${ng}</p><h2>${g ? 'Ты глитч' : 'Ты защитник'}</h2><div class="who"></div><p>${g ? (mates.length ? 'Напарники: ' + mates.map((p) => esc(p.nick)).join(', ') + '. ' : '') + 'Взламывай защитников, устраивай сбои и не попадись на собрании.' : 'Выполняй задания и вычисли глитчей. С виду они такие же, как все.'}</p>`;
     const w = bigEl.querySelector('.who'); w.appendChild(avatar(me.col, me.kind)); if (g) mates.forEach((p) => w.appendChild(avatar(p.col, p.kind)));
-    bigEl.hidden = false;
+    bigEl.hidden = false; S.role(g);
   }
   function hackedScreen(k) {
     bigEl.className = 'gl-big gli';
@@ -6322,6 +6653,8 @@ function relayJoin(topic, onMsg, onState) {
 
 // Игра, которую просило приложение (?game=race и т. п.), стартует сразу
 if (direct && games[direct]) open(direct);
+// Неизвестная игра в адресе: меню скрыто, поэтому сразу возвращаем в приложение
+else if (direct && window.parent !== window) window.parent.postMessage({ echoLab: 'exit' }, location.origin);
 </script>
 
 </html>
