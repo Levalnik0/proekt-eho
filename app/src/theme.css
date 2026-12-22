@@ -133,6 +133,85 @@ button {
    не трогаем: тревога должна выглядеть одинаково в любой теме.
    ------------------------------------------------------------------ */
 
+/* Общая часть двух фигур на знаке: светлый тон той же темы, а в «Неоне»
+   сиреневый, смесь розового и бирюзового. Задан для каждой темы, чтобы копия
+   экрана при смене цвета не брала его от старой. */
+:root,
+[data-theme='day'] { --logo-shared: #8fd6d3; }
+[data-theme='ocean'] { --logo-shared: #e9fcfa; }
+[data-theme='coral'],
+[data-theme='night'] { --logo-shared: #fff0d2; }
+[data-theme='pink'] { --logo-shared: #ffeaf1; }
+[data-theme='violet'] { --logo-shared: #f1ecff; }
+[data-theme='neon'] { --logo-shared: #a99cf5; }
+
+/* Цвета карточек-плакатов: у каждой темы своя семья из семи тонов. Они
+   родственные, но разные, чтобы соседние карточки не сливались. */
+:root,
+[data-theme='day'] {
+  --card-0: #8ed1cd;
+  --card-1: #f5cf8e;
+  --card-2: #a9c8ef;
+  --card-3: #f2b8a6;
+  --card-4: #b9dcae;
+  --card-5: #c6bdf0;
+  --card-6: #9fd8e6;
+}
+[data-theme='ocean'] {
+  --card-0: #9db8ff;
+  --card-1: #bdebe6;
+  --card-2: #5fd9a8;
+  --card-3: #5fd3e6;
+  --card-4: #7cc4ff;
+  --card-5: #8fe3b4;
+  --card-6: #d3efa0;
+}
+[data-theme='coral'] {
+  --card-0: #ff9d8f;
+  --card-1: #ffc65c;
+  --card-2: #ffc4b8;
+  --card-3: #ffdcae;
+  --card-4: #ff9a5c;
+  --card-5: #ffb03f;
+  --card-6: #f7b79a;
+}
+[data-theme='pink'] {
+  --card-0: #dca6ff;
+  --card-1: #ffc9dc;
+  --card-2: #ff8fb0;
+  --card-3: #ffb39c;
+  --card-4: #ffd3c2;
+  --card-5: #ffa3c9;
+  --card-6: #f5b5ee;
+}
+[data-theme='violet'] {
+  --card-0: #a9d3ff;
+  --card-1: #e3a8f5;
+  --card-2: #9fa8ff;
+  --card-3: #cfc4ff;
+  --card-4: #f2b3de;
+  --card-5: #b39cff;
+  --card-6: #8fb4ff;
+}
+[data-theme='neon'] {
+  --card-0: #ff9f66;
+  --card-1: #5cc8ff;
+  --card-2: #7df0a8;
+  --card-3: #ffe45c;
+  --card-4: #b79aff;
+  --card-5: #45e6d8;
+  --card-6: #ff7ad3;
+}
+[data-theme='night'] {
+  --card-0: #b9a5ff;
+  --card-1: #d8abef;
+  --card-2: #ffd9a0;
+  --card-3: #9db4f5;
+  --card-4: #f2a3ad;
+  --card-5: #f0cb7c;
+  --card-6: #ffb35c;
+}
+
 [data-theme='ocean'],
 [data-theme='coral'],
 [data-theme='pink'],
@@ -214,6 +293,24 @@ button {
   overflow: hidden;
   transform: scale(0);
   will-change: transform;
+}
+
+/* Сияние по краю круга. 74% - это край самого круга (1 / 1.35) */
+.theme-halo {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--echo-teal) 60%, transparent) 72%,
+    color-mix(in srgb, var(--echo-teal) 22%, transparent) 85%,
+    transparent 100%
+  );
+  transform: scale(0);
+  will-change: transform;
+}
+
+.theme-halo[data-theme='day'] {
+  --echo-teal: #45a9a8;
 }
 
 /* Копия экрана: без своей рамки и тени, без анимаций появления */

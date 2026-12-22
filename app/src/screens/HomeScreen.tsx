@@ -1,14 +1,5 @@
-import type { ReactNode } from 'react';
-import { EchoMark } from '../components/EchoLogo';
-import {
-  IconAdultChild,
-  IconBubble,
-  IconGamepad,
-  IconMagnifier,
-  IconPerson,
-  IconSwipe,
-  IconTogether,
-} from '../components/icons';
+import { EchoBrand } from '../components/EchoLogo';
+import { Scene } from '../components/scenes';
 import { buzz, centerOf, rings } from '../fx';
 import { bestOf } from '../games/storage';
 import { labUnlocked } from '../games/lab';
@@ -24,7 +15,6 @@ type Tile = {
   label: string;
   /** Что внутри, три-четыре слова: по одному слову плитки не отличить */
   sub: string;
-  Icon: (props: { size?: number }) => ReactNode;
   /** Сколько пройдено: число вместо слова «пройдено» */
   count?: string;
 };
@@ -44,40 +34,34 @@ export function HomeScreen({ onOpen }: { onOpen: (route: string) => void }) {
   const tests = TESTS.filter((id) => progress.tests[id]).length;
 
   const tiles: Tile[] = [
-    { route: 'games', label: 'Игры', sub: labUnlocked() ? '10 игр: одному и с друзьями' : '2 игры на скорость', Icon: IconGamepad },
+    { route: 'games', label: 'Игры', sub: labUnlocked() ? '10 игр: одному и с друзьями' : '2 игры на скорость' },
     {
       route: 'stories',
       label: 'Истории',
       sub: 'чат с мошенником',
-      Icon: IconBubble,
       count: stories ? `${stories}/${STORIES.length}` : undefined,
     },
     {
       route: 'tests',
       label: 'Кто ты?',
       sub: 'тесты про тебя',
-      Icon: IconPerson,
       count: tests ? `${tests}/${TESTS.length}` : undefined,
     },
-    { route: 'check-message', label: 'Проверить', sub: 'сообщение на развод', Icon: IconMagnifier },
-    { route: 'parents', label: 'Родителям', sub: 'помощь и разговор', Icon: IconAdultChild },
-    { route: 'coop/48', label: 'Вместе', sub: 'квест на двоих', Icon: IconTogether },
+    { route: 'check-message', label: 'Проверить', sub: 'сообщение на развод' },
+    { route: 'parents', label: 'Родителям', sub: 'помощь и разговор' },
+    { route: 'coop/48', label: 'Вместе', sub: 'квест на двоих' },
   ];
 
   return (
     <div className="screen home2">
       <header className="home2__top">
-        <span className="home2__brand">
-          <EchoMark size={30} />
-          ЭХО
-        </span>
+        <EchoBrand className="home2__brand" />
         <button
           className="palette-btn"
           aria-label="Сменить цвет"
           onClick={(e) => {
             const origin = centerOf(e.currentTarget);
             buzz('select');
-            // Кольца запускает сама смена темы, в правильный момент волны
             cycle(origin);
           }}
         />
@@ -102,11 +86,11 @@ export function HomeScreen({ onOpen }: { onOpen: (route: string) => void }) {
           <span className="chip">10 карточек</span>
           {best !== undefined && <span className="chip">рекорд {best}</span>}
         </span>
-        <IconSwipe className="play-hero__mark" size={150} />
+        <Scene route="game/swipe" />
       </button>
 
       <ul className="tiles stagger">
-        {tiles.map(({ route, label, sub, Icon, count }, index) => (
+        {tiles.map(({ route, label, sub, count }, index) => (
           <li key={route}>
             <button
               className="tile"
@@ -116,20 +100,15 @@ export function HomeScreen({ onOpen }: { onOpen: (route: string) => void }) {
                 onOpen(route);
               }}
             >
-              <span className="tile__badge">
-                <Icon size={26} />
-              </span>
               <span className="tile__label">{label}</span>
               <span className="tile__sub">{sub}</span>
+              <Scene route={route} />
               {count && <span className="tile__count">{count}</span>}
             </button>
           </li>
         ))}
       </ul>
 
-      <button className="btn btn--wide" onClick={() => { buzz('tap'); onOpen('feedback'); }}>
-        Оставить отзыв
-      </button>
       <p className="home2__trust">Ответы тестов хранятся только в этом телефоне. Мы лишь считаем анонимную статистику посещений.</p>
       {/* Знак информационной продукции */}
       <p className="home2__age">12+</p>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useDialog } from '../components/useDialog';
 import { BADGES, BADGE_BY_ID, type Badge } from '../progress/badges';
 import { useProgress } from '../progress/useProgress';
-import { MedalIcon } from '../progress/MedalIcon';
+import { MedalIcon, MedalStage, SecretMedal } from '../progress/MedalIcon';
 
 /**
  * Одна полка медалей на всех. Переключателя «подросток / взрослый» больше
@@ -45,22 +45,24 @@ export function ProfileScreen() {
           const got = progress.badges.includes(b.id);
           return (
             <li key={b.id}>
-              <button
-                className={`medal${got ? ' is-got' : ' is-locked'}`}
-                onClick={() => setOpen(b.id)}
-                aria-label={got ? b.title : `Закрытая медаль «${b.title}»: как получить`}
-              >
-                <MedalIcon badgeId={b.id} size={46} locked={!got} />
-                {/* У закрытых медалей названия нет: двадцать восемь одинаковых подписей только мешали */}
-                <span className="medal__title">{got ? b.title : ''}</span>
-              </button>
+              {got ? (
+                <button className="medal is-got" onClick={() => setOpen(b.id)}>
+                  <MedalIcon badgeId={b.id} size={92} />
+                  <span className="medal__title">{b.title}</span>
+                </button>
+              ) : (
+                // Ни названия, ни условия: за что медаль, догадываются сами по рисунку
+                <div className="medal" role="img" aria-label="Закрытая медаль">
+                  <MedalIcon badgeId={b.id} size={92} locked />
+                </div>
+              )}
             </li>
           );
         })}
         {secretsLeft > 0 && (
           <li>
             <div className="medal medal--secret">
-              <span className="medal__unknown">?</span>
+              <SecretMedal size={92} />
               <span className="medal__title">
                 Скрытых: {secretsLeft}
               </span>
@@ -72,7 +74,6 @@ export function ProfileScreen() {
       {detail && (
         <DetailDialog
           detail={detail}
-          locked={!progress.badges.includes(detail.id)}
           onClose={() => setOpen(null)}
         />
       )}
@@ -83,11 +84,9 @@ export function ProfileScreen() {
 /** Окно с описанием полученной медали; закрывается по Esc, кнопке и нажатию на фон */
 function DetailDialog({
   detail,
-  locked,
   onClose,
 }: {
   detail: Badge;
-  locked: boolean;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -103,26 +102,14 @@ function DetailDialog({
       onClick={onClose}
     >
       <div className="badge-pop__card" onClick={(e) => e.stopPropagation()}>
-        <div className="badge-pop__stage">
-          <MedalIcon badgeId={detail.id} size={84} locked={locked} />
-        </div>
+        <MedalStage badgeId={detail.id} />
         <div className="badge-pop__title">{detail.title}</div>
-        {locked ? (
-          // Закрытая медаль подсказывает, как её получить, а не просто «ещё нет»
-          <div className="badge-pop__block">
-            <b>За что дают</b>
-            <span>{detail.reason}</span>
-          </div>
-        ) : (
-          <p className="badge-pop__reason">{detail.reason}</p>
-        )}
-        {!locked && (
-          <div className="badge-pop__block">
-            <b>{detail.role === 'teen' ? 'Что это про тебя' : 'Что это про вас'}</b>
-            <span>{detail.strength}</span>
-          </div>
-        )}
-        {!locked && detail.growth && (
+        <p className="badge-pop__reason">{detail.reason}</p>
+        <div className="badge-pop__block">
+          <b>{detail.role === 'teen' ? 'Что это про тебя' : 'Что это про вас'}</b>
+          <span>{detail.strength}</span>
+        </div>
+        {detail.growth && (
           <div className="badge-pop__block badge-pop__block--try">
             <b>Можно попробовать</b>
             <span>{detail.growth}</span>

@@ -1,56 +1,13 @@
 import { labUnlocked } from '../games/lab';
 import { labGameOfDay, labRank } from '../games/labRank';
-import type { ReactNode } from 'react';
-import {
-  IconAdultChild,
-  IconBack,
-  IconBubble,
-  IconCompass,
-  IconFilter,
-  IconGamepad,
-  IconMagnifier,
-  IconMirror,
-  IconNet,
-  IconPerson,
-  IconGlitch,
-  IconImpostor,
-  IconRace,
-  IconSafe,
-  IconSwipe,
-  IconTogether,
-  IconWindows,
-} from '../components/icons';
+import { IconBack } from '../components/icons';
+import { Scene } from '../components/scenes';
 import { buzz } from '../fx';
 import { useProgress } from '../progress/useProgress';
-import { tileStyle, type Activity, type Section } from '../routes';
-
-const KIND_ICON: Record<Activity['kind'], (props: { size?: number }) => ReactNode> = {
-  quest: IconBubble,
-  mirror: IconMirror,
-  test: IconPerson,
-  game: IconGamepad,
-  coop: IconTogether,
-  offline: IconCompass,
-  checker: IconMagnifier,
-  section: IconAdultChild,
-};
-
-/** Свой значок у каждой игры: иначе все плитки раздела «Игры» выглядят одинаково */
-const ROUTE_ICON: Record<string, (props: { size?: number }) => ReactNode> = {
-  'game/swipe': IconSwipe,
-  'game/slang': IconBubble,
-  'game/lab/glitch': IconGlitch,
-  'game/lab/imp': IconImpostor,
-  'game/lab/safe': IconSafe,
-  'game/lab/race': IconRace,
-  'game/lab/filter': IconFilter,
-  'game/lab/detective': IconMagnifier,
-  'game/lab/net': IconNet,
-  'game/lab/windows': IconWindows,
-};
+import { tileStyle, type Section } from '../routes';
 
 /**
- * Раздел: сетка плиток, а не список. На каждой плитке значок и название
+ * Раздел: сетка плиток, а не список. На каждой плитке сценка и название
  * из одного-двух слов. Подписей вроде «Переписка с выборами · 4 финала»
  * здесь больше нет: они только мешали выбрать, да ещё и подсказывали
  * развязку заранее.
@@ -65,6 +22,7 @@ export function SectionScreen({
   onOpen: (route: string) => void;
 }) {
   const { progress } = useProgress();
+  const activities = section.activities.filter((a) => !a.route.startsWith('game/lab/') || labUnlocked());
   // Звание и игра дня есть только у раздела «Игры», и только когда игры открыты
   const rank = section.id === 'games' && labUnlocked() ? labRank() : null;
   const today = rank ? labGameOfDay() : null;
@@ -101,23 +59,23 @@ export function SectionScreen({
       )}
 
       <ul className="tiles tiles--section stagger">
-        {section.activities.filter((a) => !a.route.startsWith('game/lab/') || labUnlocked()).map((a, index) => {
-          const Icon = ROUTE_ICON[a.route] ?? KIND_ICON[a.kind];
+        {activities.map((a, index) => {
+          // Первая карточка во всю ширину, а если остаётся одна лишняя,
+          // то и последняя: сетка не выглядит одинаковой и без дырок
+          const wide = index === 0 || (activities.length % 2 === 0 && index === activities.length - 1);
           return (
-            <li key={a.route}>
+            <li key={a.route} className={wide ? 'is-wide' : undefined}>
               <button
                 className="tile"
-                style={tileStyle(index)}
+                style={tileStyle(index, section.id)}
                 onClick={() => {
                   buzz('tap');
                   onOpen(a.route);
                 }}
               >
-                <span className="tile__badge">
-                  <Icon size={26} />
-                </span>
                 <span className="tile__label">{a.label}</span>
                 {a.route === today && <span className="tile__x2">×2 сегодня</span>}
+                <Scene route={a.route} />
                 {isDone(a.route) && (
                   <span className="tile__done" role="img" aria-label="пройдено">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">

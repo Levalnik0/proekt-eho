@@ -920,85 +920,87 @@ h2[tabindex='-1']:focus {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 18px 8px;
 }
 
+/* Медаль лежит прямо на полке, без рамки вокруг */
 .medal {
   width: 100%;
-  height: 112px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 10px 8px;
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: var(--sh-pill);
+  padding: 0;
   text-align: center;
 }
 
-/* Закрытая медаль: едва заметное место под неё, а не яркий серый квадрат.
-   Цвет берём от текста темы, поэтому в тёмных и светлых темах одинаково спокойно. */
-.medal.is-locked,
-.medal--secret {
-  height: 96px;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  box-shadow: none;
-  border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent);
-}
-
-/* Медаль: круг с фирменным градиентом и белым глифом.
-   Градиент берём из токена, поэтому в SVG он не дублируется. */
+/* Значок-эмаль: ребро, ободок и лицевая сторона из одного цвета темы */
 .medal-icon {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--grad-icon);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(30, 63, 104, 0.24);
+  --medal-ink: #2b2733;
+  --medal-paper: #fffaf0;
+  --medal-dark: color-mix(in srgb, var(--medal) 66%, #2b2733);
+  --medal-light: color-mix(in srgb, var(--medal) 52%, #fffaf0);
+  display: block;
   flex: 0 0 auto;
+  overflow: visible;
+  transition: transform 0.25s cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 
-/* Ещё не открытая - только силуэт: видно, что место занято, но не чем */
+.medal-icon__edge {
+  fill: color-mix(in srgb, var(--medal) 45%, #2b2733);
+  stroke: color-mix(in srgb, var(--medal) 45%, #2b2733);
+}
+
+.medal-icon__rim {
+  fill: color-mix(in srgb, var(--medal) 60%, #fffaf0);
+  stroke: color-mix(in srgb, var(--medal) 60%, #fffaf0);
+}
+
+.medal-icon__face {
+  fill: var(--medal);
+  stroke: var(--medal);
+}
+
+/* Закрытая: та же медаль в один тихий тон, видно, что её можно получить */
 .medal-icon.is-locked {
-  background: transparent;
-  color: var(--ink-faint);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent);
-  opacity: 0.5;
+  --medal-ink: color-mix(in srgb, var(--ink) 34%, var(--bg));
+  --medal-paper: color-mix(in srgb, var(--ink) 20%, var(--bg));
+  --medal-dark: color-mix(in srgb, var(--ink) 27%, var(--bg));
+  --medal-light: color-mix(in srgb, var(--ink) 16%, var(--bg));
 }
 
-.medal__unknown {
-  font-size: 22px;
-  color: var(--ink-faint);
+.medal-icon.is-locked .medal-icon__edge,
+.medal-icon.is-locked .medal-icon__rim {
+  fill: color-mix(in srgb, var(--ink) 13%, var(--bg));
+  stroke: color-mix(in srgb, var(--ink) 13%, var(--bg));
+}
+
+.medal-icon.is-locked .medal-icon__face {
+  fill: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  stroke: color-mix(in srgb, var(--ink) 8%, var(--bg));
 }
 
 .medal__title {
-  font-size: 12.5px;
-  line-height: 1.25;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-.medal.is-locked .medal__title,
 .medal--secret .medal__title {
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
-.medal.is-got {
-  transition: transform 0.16s ease;
+.medal.is-got:active .medal-icon {
+  transform: scale(0.94);
 }
 
-.medal.is-got:active {
-  transform: scale(0.96);
-}
-
-.medal.is-got:hover .medal-icon {
-  transform: scale(1.06) rotate(-4deg);
-}
-
-.medal-icon {
-  transition: transform 0.2s cubic-bezier(0.2, 1.2, 0.4, 1);
+@media (hover: hover) {
+  .medal.is-got:hover .medal-icon {
+    transform: scale(1.05) rotate(-4deg);
+  }
 }
 
 /* ── Карточка медали ──────────────────────────────────────────────── */
@@ -1050,118 +1052,140 @@ h2[tabindex='-1']:focus {
   animation: rise-in 0.24s cubic-bezier(0.22, 0.9, 0.3, 1) 0.18s backwards;
 }
 
-/* Сцена вручения. Лучи и кольцо - отдельным слоем под медалью,
-   чтобы анимации не накладывались на саму иконку. */
-.badge-pop__stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  margin: 16px auto 14px;
-  width: 120px;
-  height: 120px;
-}
-
-.badge-pop__stage .medal-icon {
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-  animation: medal-in 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
-  animation-delay: 0.08s;
-}
-
-@keyframes medal-in {
-  from {
-    opacity: 0;
-    transform: scale(0.3) rotate(-24deg);
-  }
-}
-
-/* Блик пробегает по медали сразу после приземления - короткая финальная
-   искра, которая и даёт ощущение «вау» без лишней пестроты. Цвет не
-   хардкодим: берём --surface и накладываем его через blend-режим, так
-   светлый сполох одинаково читается в любой из тем. */
-.badge-pop__stage .medal-icon::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 35%, var(--surface) 50%, transparent 65%);
-  opacity: 0.5;
-  mix-blend-mode: overlay;
+/* Уходит вниз, к полке с медалями */
+.badge-pop.is-leaving {
+  opacity: 0;
   pointer-events: none;
-  animation: medal-shine 0.45s ease-out 0.5s backwards;
+  transition: opacity 0.28s ease-in;
 }
 
-@keyframes medal-shine {
-  from {
-    transform: translateX(-120%);
-  }
-  to {
-    transform: translateX(120%);
-  }
+.badge-pop.is-leaving .badge-pop__card {
+  transform: translateY(90px) scale(0.86);
+  transition: transform 0.3s cubic-bezier(0.5, 0, 0.9, 0.5);
 }
 
-/* Лучи: конический градиент, который медленно поворачивается */
-.badge-pop__rays {
+/* Верх карточки: плакат в тон медали, с верхнего края свисает лента */
+.medal-stage {
+  position: relative;
+  height: 208px;
+  margin: -26px -22px 18px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--medal) 34%, #fffaf0);
+}
+
+.medal-stage__swing {
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(69, 169, 168, 0.28) 0deg 12deg,
-    transparent 12deg 45deg,
-    rgba(69, 169, 168, 0.28) 45deg 57deg,
-    transparent 57deg 90deg,
-    rgba(69, 169, 168, 0.28) 90deg 102deg,
-    transparent 102deg 135deg,
-    rgba(69, 169, 168, 0.28) 135deg 147deg,
-    transparent 147deg 180deg,
-    rgba(69, 169, 168, 0.28) 180deg 192deg,
-    transparent 192deg 225deg,
-    rgba(69, 169, 168, 0.28) 225deg 237deg,
-    transparent 237deg 270deg,
-    rgba(69, 169, 168, 0.28) 270deg 282deg,
-    transparent 282deg 315deg,
-    rgba(69, 169, 168, 0.28) 315deg 327deg,
-    transparent 327deg 360deg
-  );
-  mask: radial-gradient(circle, transparent 34%, #000 40%, #000 68%, transparent 74%);
+  top: 0;
+  left: 50%;
+  width: 132px;
+  margin-left: -66px;
+  padding-top: 62px;
+  transform-origin: 50% -40px;
+}
+
+.medal-stage__ribbon {
+  position: absolute;
+  top: -4px;
+  left: 36px;
+}
+
+.medal-stage__ribbon-back {
+  fill: color-mix(in srgb, var(--medal) 45%, #2b2733);
+}
+
+.medal-stage__ribbon-front {
+  fill: color-mix(in srgb, var(--medal) 72%, #2b2733);
+}
+
+.medal-stage.is-party .medal-stage__swing {
   animation:
-    rays-in 0.5s ease-out backwards,
-    rays-spin 14s linear infinite;
-  animation-delay: 0.2s, 0.2s;
+    medal-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s backwards,
+    medal-swing 2.4s ease-in-out 0.45s backwards;
 }
 
-@keyframes rays-in {
+@keyframes medal-drop {
   from {
-    opacity: 0;
-    transform: scale(0.6);
+    translate: 0 -230px;
   }
 }
 
-@keyframes rays-spin {
-  to {
-    transform: rotate(360deg);
+/* Качается всё слабее и замирает, как настоящая медаль на ленте */
+@keyframes medal-swing {
+  0% {
+    transform: rotate(0);
+  }
+  14% {
+    transform: rotate(9deg);
+  }
+  34% {
+    transform: rotate(-6.5deg);
+  }
+  54% {
+    transform: rotate(4deg);
+  }
+  74% {
+    transform: rotate(-2deg);
+  }
+  90% {
+    transform: rotate(0.7deg);
+  }
+  100% {
+    transform: rotate(0);
   }
 }
 
-/* Кольцо расходится один раз - как «щёлк» в момент вручения */
-.badge-pop__ring {
+/* Невысокий телефон: плакат ниже, чтобы поместился текст */
+@media (max-height: 640px) {
+  .medal-stage {
+    height: 150px;
+    margin-bottom: 14px;
+  }
+
+  .medal-stage .medal-icon {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto;
+  }
+
+  .medal-stage__swing {
+    padding-top: 36px;
+  }
+
+  .medal-stage__ribbon {
+    top: -32px;
+  }
+}
+
+/* Бумажки падают один раз и исчезают */
+.medal-stage__paper {
   position: absolute;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: 2px solid var(--echo-teal);
-  animation: ring-out 0.85s cubic-bezier(0.2, 0.8, 0.3, 1) 0.24s backwards;
+  top: -14px;
+  left: var(--x);
+  width: 9px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--paper);
+  opacity: 0;
+  animation: medal-paper 2.3s cubic-bezier(0.3, 0.1, 0.6, 1) var(--wait);
 }
 
-@keyframes ring-out {
-  from {
-    opacity: 0.75;
-    transform: scale(0.55);
+.medal-stage__paper:nth-child(3n) {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+@keyframes medal-paper {
+  0% {
+    opacity: 1;
+    transform: none;
   }
-  to {
+  70% {
+    opacity: 1;
+  }
+  100% {
     opacity: 0;
-    transform: scale(1.55);
+    transform: translate(var(--drift), 215px) rotate(var(--turn));
   }
 }
 
@@ -1220,6 +1244,10 @@ h2[tabindex='-1']:focus {
 /* Кнопка «Забрать» - финальный штрих каскада, только в этой карточке:
    обычные широкие кнопки (.btn--wide) в остальном приложении не трогаем */
 .badge-pop__card > .btn {
+  /* На маленьком экране текст прокручивается, а кнопка всегда под рукой */
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0 0 10px var(--surface);
   animation: rise-in 0.26s cubic-bezier(0.22, 0.9, 0.3, 1) 0.56s backwards;
 }
 
@@ -1235,8 +1263,7 @@ h2[tabindex='-1']:focus {
    осталось, поэтому длинный экран просто прокручивается, ничего не обрезая. */
 .screen:has(> .mirror-intro),
 .screen:has(> .mirror-result),
-.screen:has(> .handoff),
-.screen:has(> .gate) {
+.screen:has(> .handoff) {
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -1244,8 +1271,7 @@ h2[tabindex='-1']:focus {
 
 .screen > .mirror-intro,
 .screen > .mirror-result,
-.screen > .handoff,
-.screen > .gate {
+.screen > .handoff {
   margin-block: auto;
 }
 
@@ -1260,13 +1286,6 @@ h2[tabindex='-1']:focus {
 .screen:has(> .situation) > .situation,
 .screen:has(> .situation) > .choices {
   margin-top: auto;
-}
-
-/* Ввод кода: крупное поле по центру, как на экране входа */
-.gate .checker__input {
-  height: 60px;
-  text-align: center;
-  font-size: 22px;
 }
 
 .mirror-intro__kicker {
@@ -2317,6 +2336,53 @@ h2[tabindex='-1']:focus {
   color: var(--ink);
 }
 
+/* Знак в шапке оживает от касания: кивок, ответный кивок, наклон друг к другу.
+   Только плавные движения, без вспышек. */
+.echo-brand {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.echo-brand svg { overflow: visible; }
+.echo-brand__word { display: inline-flex; }
+.echo-brand__word i { font-style: normal; }
+
+.echo-brand.is-playing .echo-mark__adult { animation: echo-nod-adult 1.2s ease-in-out both; }
+.echo-brand.is-playing .echo-mark__kid { animation: echo-nod-kid 1.2s ease-in-out both; }
+.echo-brand.is-playing .echo-mark__shared { animation: echo-warm 1.4s ease-in-out both; }
+.echo-brand.is-playing .echo-brand__word i { animation: echo-letter 0.7s ease-in-out both; }
+
+@keyframes echo-nod-adult {
+  0%, 100% { transform: translate(0, 0); }
+  18% { transform: translate(0, -9px); }
+  36% { transform: translate(0, 0); }
+  62%, 78% { transform: translate(3px, 3px); }
+}
+
+@keyframes echo-nod-kid {
+  0%, 18%, 100% { transform: translate(0, 0); }
+  36% { transform: translate(0, -9px); }
+  52% { transform: translate(0, 0); }
+  62%, 78% { transform: translate(-3px, 3px); }
+}
+
+/* Середина сливается с фигурой и появляется снова, когда двое сблизились */
+@keyframes echo-warm {
+  0%, 72%, 100% { fill: var(--logo-shared); }
+  26%, 40% { fill: var(--logo-teal); }
+}
+
+@keyframes echo-letter {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-4px); }
+}
+
 .palette-btn {
   width: 44px;
   height: 44px;
@@ -2330,22 +2396,31 @@ h2[tabindex='-1']:focus {
   transform: scale(0.86) rotate(40deg);
 }
 
+/* Главная карточка того же вида, но в цвете выбранной темы */
 .play-hero {
+  --tile: var(--echo-teal);
+  --tile-dark: color-mix(in srgb, var(--tile) 70%, #2b2733);
   position: relative;
   overflow: hidden;
   width: 100%;
-  min-height: 164px;
-  padding: 20px;
+  min-height: 176px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
+  gap: 8px;
   text-align: left;
-  border-radius: 28px;
-  color: #fff;
-  background: var(--grad-icon);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--echo-teal) 34%, transparent);
-  transition: transform 0.14s ease;
+  border: 0;
+  border-radius: 26px;
+  color: #2b2733;
+  background: var(--tile);
+  transition: transform 0.16s ease;
+}
+
+.play-hero .tile__scene {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  width: 52%;
 }
 
 .play-hero:active {
@@ -2353,33 +2428,30 @@ h2[tabindex='-1']:focus {
 }
 
 .play-hero__kicker {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.92;
 }
 
 .play-hero__title {
-  max-width: 82%;
+  max-width: 50%;
   font-size: 31px;
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.3px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.4px;
 }
 
 .play-hero__chips {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+  max-width: 52%;
+  z-index: 1;
 }
 
-.play-hero__mark {
-  position: absolute;
-  right: -14px;
-  bottom: -20px;
-  color: #fff;
-  opacity: 0.2;
+.play-hero .chip {
+  color: #fffaf0;
+  background: #2b2733;
 }
 
 .chip {
@@ -2419,51 +2491,73 @@ h2[tabindex='-1']:focus {
   margin-top: 6px;
 }
 
+/* Карточка-плакат: сплошной цвет, крупное название и сценка на нижнем крае */
 .tile {
+  --tile-dark: color-mix(in srgb, var(--tile) 70%, #2b2733);
+  --tile-light: color-mix(in srgb, var(--tile) 48%, #fffaf0);
   position: relative;
+  overflow: hidden;
   width: 100%;
   height: 100%;
-  min-height: 132px;
-  padding: 14px;
+  min-height: 172px;
+  padding: 14px 14px 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 22px;
+  gap: 5px;
   text-align: left;
-  border-radius: 26px;
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--echo-teal) 16%, var(--surface)) 0%,
-    var(--surface) 62%
-  );
-  border: 1px solid color-mix(in srgb, var(--echo-teal) 22%, transparent);
-  box-shadow: var(--sh-pill);
-  transition: transform 0.12s ease;
+  border: 0;
+  border-radius: 22px;
+  color: #2b2733;
+  background: var(--tile);
+  transition: transform 0.16s ease;
 }
 
 .tile:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
-.tile__badge {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  /* У каждой плитки свой цвет (--tile-bg ставится в разметке), иначе значки сливаются */
-  background: var(--tile-bg, var(--grad-icon));
-  --icon-glyph-bg: var(--icon-glyph-dark);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+.tile__scene {
+  display: block;
+  overflow: visible;
+  width: calc(100% + 12px);
+  margin: auto -6px 0;
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease;
+}
+
+.tile:active .tile__scene {
+  transform: scale(1.05);
+}
+
+@media (hover: hover) {
+  .tile:hover .tile__scene { transform: scale(1.05); }
+}
+
+.tiles > .is-wide {
+  grid-column: 1 / -1;
+}
+
+.is-wide .tile {
+  min-height: 148px;
+}
+
+.is-wide .tile__label {
+  max-width: 44%;
+  font-size: clamp(20px, 6.5vw, 25px);
+}
+
+.is-wide .tile__scene {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  width: 54%;
 }
 
 /* Что внутри плитки: одна короткая строка под названием */
 .tile__sub {
-  margin-top: -4px;
-  font-size: 13px;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 1.2;
-  color: var(--ink-muted);
 }
 
 /* О чём приложение: одна строка под логотипом */
@@ -2481,35 +2575,43 @@ h2[tabindex='-1']:focus {
 }
 
 .tile__label {
-  margin-top: auto;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--ink);
-  overflow-wrap: anywhere;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.2px;
+  text-wrap: balance;
 }
 
-.tile__count {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+/* Пометки: сколько пройдено - в углу, «×2 сегодня» - строкой под названием,
+   чтобы не закрывать сценку */
+.tile__count,
+.tile__done,
+.tile__x2 {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border-radius: 13px;
   font-size: 13px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--echo-teal-text);
+  color: #fffaf0;
+  background: #2b2733;
 }
 
+.tile__count,
 .tile__done {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: var(--grad-icon);
+  top: 12px;
+  right: 12px;
+}
+
+.tile__done { width: 26px; }
+.tile__count { padding: 0 9px; }
+
+.tile__x2 {
+  align-self: flex-start;
+  margin: 3px 0 6px;
+  padding: 0 10px;
 }
 
 /* ── Игры ────────────────────────────────────────────────────────── */
@@ -3053,7 +3155,7 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
 
 /* Звание в разделе «Игры»: общий опыт за все мини-игры */
 .rank-card {
-  margin: 0 16px 14px;
+  margin: 0 0 12px;
   padding: 14px 16px;
   border-radius: 20px;
   background: var(--surface);
@@ -3091,18 +3193,6 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
   font-size: 13px;
   color: var(--ink-muted);
 }
-.tile__x2 {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--grad-icon);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-}
-
 /* Экран «Отзывы»: форма во всю высоту экрана */
 .feedback__frame {
   display: block;

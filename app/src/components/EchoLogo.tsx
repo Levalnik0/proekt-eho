@@ -1,10 +1,21 @@
+import { useEffect, useState } from 'react';
+import { buzz } from '../fx';
+
 /**
- * Знак «Эхо» - взрослый и ребёнок, повёрнутые друг к другу.
+ * Знак «Эхо» - взрослый и ребёнок рядом, одного роста, плечом к плечу.
  *
- * Поворот на 9° - единственное, что отличает «они разговаривают»
- * от «их двое». Без него знак читается как иконка родительского
- * контроля, а проект как раз про обратное.
+ * Они на равных: ни один не выше другого. Там, где фигуры пересекаются,
+ * общий светлый тон - то, что появляется, когда они разговаривают.
+ * Без него знак читался бы как обычная иконка «контакты».
+ *
+ * Те же контуры лежат в public/icon.svg и scripts/gen-icons.py.
  */
+const ADULT = 'M8 73a27 27 0 0 1 54 0v11H17a9 9 0 0 1-9-9Z';
+const KID = 'M38 73a27 27 0 0 1 54 0v2a9 9 0 0 1-9 9H38Z';
+const SHARED = 'M50 50.55A27 27 0 0 1 62 73V84H38V73A27 27 0 0 1 50 50.55Z';
+/** Одним цветом общая часть бледнее, поэтому фигуры рисуем без неё */
+const ADULT_ONLY = 'M8 73A27 27 0 0 1 50 50.55A27 27 0 0 0 38 73V84H17A9 9 0 0 1 8 75Z';
+const KID_ONLY = 'M92 73A27 27 0 0 0 50 50.55A27 27 0 0 1 62 73V84H83A9 9 0 0 0 92 75Z';
 
 type Props = {
   /** Размер в пикселях (знак квадратный) */
@@ -28,20 +39,56 @@ export function EchoMark({ size = 48, color, className }: Props) {
       role="img"
       aria-label="Эхо"
     >
-      {/* Вписываем знак по его фактическим границам: после поворота
-          фигуры не совпадают с осями viewBox и без этого уезжают в угол.
-          Значения считает scripts/gen-icons.py - там же и иконки. */}
-      <g transform="translate(-12.32 -9.84) scale(1.312)">
-        <g transform="rotate(-9 32 72)">
-          <circle cx="32" cy="27" r="11" fill={adult} />
-          <path d="M15 72 C15 49 49 49 49 72 Z" fill={adult} />
-        </g>
-        <g transform="rotate(9 68 72)">
-          <circle cx="68" cy="41" r="8" fill={kid} />
-          <path d="M55 72 C55 55 81 55 81 72 Z" fill={kid} />
-        </g>
+      <g transform="translate(-7 -6.43) scale(1.14)">
+        <circle className="echo-mark__adult" cx="34" cy="28" r="13" fill={adult} />
+        <circle className="echo-mark__kid" cx="66" cy="28" r="13" fill={kid} />
+        <path d={color ? ADULT_ONLY : ADULT} fill={adult} />
+        <path d={color ? KID_ONLY : KID} fill={kid} />
+        <path className="echo-mark__shared" d={SHARED} fill={color ?? 'var(--logo-shared)'} opacity={color ? 0.45 : undefined} />
       </g>
     </svg>
+  );
+}
+
+/** Столько длится оживление знака, вместе с хвостом у последней буквы */
+const PLAY_MS = 1500;
+
+/**
+ * Знак с названием в шапке. От касания оживает: взрослый кивает, ребёнок
+ * отвечает, они наклоняются друг к другу, и общая часть плавно появляется заново.
+ * Мышью достаточно навести, пальцем - нажать.
+ */
+export function EchoBrand({ className = '' }: { className?: string }) {
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const t = window.setTimeout(() => setPlaying(false), PLAY_MS);
+    return () => window.clearTimeout(t);
+  }, [playing]);
+
+  return (
+    <button
+      type="button"
+      className={`echo-brand ${className} ${playing ? 'is-playing' : ''}`}
+      aria-label="Эхо"
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setPlaying(true);
+      }}
+      onClick={() => {
+        buzz('tap');
+        setPlaying(true);
+      }}
+    >
+      <EchoMark size={30} />
+      <span className="echo-brand__word" aria-hidden="true">
+        {['Э', 'Х', 'О'].map((letter, i) => (
+          <i key={letter} style={{ animationDelay: `${0.12 + i * 0.12}s` }}>
+            {letter}
+          </i>
+        ))}
+      </span>
+    </button>
   );
 }
 

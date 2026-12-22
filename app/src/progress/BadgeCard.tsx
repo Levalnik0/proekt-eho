@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDialog } from '../components/useDialog';
 import { BADGE_BY_ID } from './badges';
-import { MedalIcon } from './MedalIcon';
+import { buzz } from '../fx';
+import { MedalStage } from './MedalIcon';
 
 /**
  * Карточка новой медали.
@@ -18,12 +19,27 @@ export function BadgeCard(props: { badgeId: string; onClose: () => void }) {
     const t = window.setTimeout(() => setReady(true), 1200);
     return () => window.clearTimeout(t);
   }, []);
-  return ready ? <BadgeCardView {...props} /> : null;
+  // key: если медалей две подряд, вторая вручается заново, а не подменяет картинку
+  return ready ? <BadgeCardView key={props.badgeId} {...props} /> : null;
 }
 
 function BadgeCardView({ badgeId, onClose }: { badgeId: string; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  useDialog(ref, onClose);
+  const [leaving, setLeaving] = useState(false);
+  const take = () => setLeaving(true);
+  useDialog(ref, take);
+
+  // Закрываем после того, как карточка уедет вниз
+  const done = useRef(onClose);
+  done.current = onClose;
+  useEffect(() => {
+    if (!leaving) return;
+    const t = window.setTimeout(() => done.current(), 300);
+    return () => window.clearTimeout(t);
+  }, [leaving]);
+
+  useEffect(() => buzz('good'), []);
+
   const badge = BADGE_BY_ID[badgeId];
   if (!badge) return null;
 
@@ -31,20 +47,14 @@ function BadgeCardView({ badgeId, onClose }: { badgeId: string; onClose: () => v
     <div
       ref={ref}
       tabIndex={-1}
-      className="badge-pop"
+      className={`badge-pop${leaving ? ' is-leaving' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={`Медаль: ${badge.title}`}
     >
       <div className="badge-pop__card">
+        <MedalStage badgeId={badge.id} party />
         <div className="badge-pop__label">Новая медаль</div>
-
-        {/* Лучи и кольцо живут отдельным слоем, чтобы не дёргать саму медаль */}
-        <div className="badge-pop__stage">
-          <span className="badge-pop__rays" aria-hidden="true" />
-          <span className="badge-pop__ring" aria-hidden="true" />
-          <MedalIcon badgeId={badge.id} size={92} />
-        </div>
 
         <div className="badge-pop__title">{badge.title}</div>
         <p className="badge-pop__reason">{badge.reason}</p>
@@ -61,7 +71,7 @@ function BadgeCardView({ badgeId, onClose }: { badgeId: string; onClose: () => v
           </div>
         )}
 
-        <button className="btn btn--primary btn--wide" onClick={onClose}>
+        <button className="btn btn--primary btn--wide" onClick={take}>
           Забрать
         </button>
       </div>

@@ -1,17 +1,16 @@
 import type { CSSProperties } from 'react';
 
 /**
- * Цвета плиток. У каждой плитки свой цвет, иначе все значки сливаются
- * в одинаковые кружки и по ним не понять, что где. Белый значок на каждом
- * читается (контраст не меньше 4,3 к 1).
+ * Цвет карточки берётся из палитры выбранной темы (--card-0 … --card-6 в
+ * theme.css), поэтому карточки перекрашиваются вместе с приложением.
  */
-const TILE_COLORS = ['#c2571a', '#6d4fc2', '#b83a6a', '#1f7f88', '#a8661a', '#2a7d48'];
-export const tileStyle = (index: number): CSSProperties => {
-  const c = TILE_COLORS[index % TILE_COLORS.length];
-  return {
-    ['--tile-bg' as string]: `linear-gradient(145deg, ${c}, color-mix(in srgb, ${c} 68%, #000))`,
-  };
-};
+const TILE_COLORS = 7;
+
+/** С какого цвета начинается раздел: чтобы все они не открывались одинаково */
+const FIRST_COLOR: Record<string, number> = { stories: 4, tests: 2, parents: 5, understand: 3 };
+export const tileStyle = (index: number, section = ''): CSSProperties => ({
+  ['--tile' as string]: `var(--card-${(index + (FIRST_COLOR[section] ?? 0)) % TILE_COLORS})`,
+});
 
 export type SectionId = 'games' | 'stories' | 'tests' | 'parents' | 'understand';
 
@@ -79,12 +78,12 @@ export const SECTIONS: Section[] = [
     activities: [
       { route: 'check-message', label: 'Проверить сообщение', kind: 'checker' },
       { route: 'crisis-protocol', label: 'Что делать сейчас', kind: 'checker' },
-      { route: 'understand', label: 'Понять его', kind: 'section' },
+      { route: 'understand', label: 'Понять ребёнка', kind: 'section' },
     ],
   },
   {
     id: 'understand',
-    title: 'Понять его',
+    title: 'Понять ребёнка',
     activities: [
       { route: 'quest/day-in-life', label: 'День из жизни', kind: 'quest' },
       { route: 'mirror/adult', label: 'Угадай ребёнка', kind: 'mirror' },

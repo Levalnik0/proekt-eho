@@ -3018,14 +3018,39 @@ function close() {
     { name: 'Туманный вечер', note: 'Над двором туман, гостей много, ветер дует чаще.', dur: 55, maxG: 4, sMax: 1.6, sMin: 1.0, chat: 0, geo: 0, fake: 8, wind: 10, w: 'fog', m: 1 },
     { name: 'Снежный вечер', note: 'Падает снег. Всё сразу: гости, ветер, фонарь. Ты справишься.', dur: 60, maxG: 4, sMax: 1.3, sMin: 0.9, chat: 0, geo: 0, fake: 5, wind: 7, w: 'snow', m: 1 },
   ];
-  const FRIENDS = ['Лёша', 'Дима', 'Саша', 'Миша', 'Женя', 'Паша'];
   // у «друга» с нулём общих имена другие: хорошие имена в плохой роли не показываем
   const FAKES = ['Тимур', 'Артём', 'Никита', 'Глеб'];
   const LOOKS = {
+    // У каждого друга свой постоянный вид: его узнаёшь ещё до подписи.
+    // dress - платье вместо куртки, back - позади тела, wear - на одежде, top - на голове.
+    // Капюшонов и кепок у друзей нет: это приметы чужих
     friend: [
-      { coat: '#4c8f94', hair: '#5a3a3a', bun: true, skin: '#f2c9a5' },
-      { coat: '#c46a8c', hair: '#2f2a3a', bun: false, skin: '#e8b996' },
-      { coat: '#5a8fd0', hair: '#8a5a2a', bun: false, skin: '#f6d2b0' },
+      { name: 'Лёша', coat: '#ff8a5c', hair: '#3a2a35', skin: '#f2c9a5', // наушники и звезда на толстовке
+        wear: '<path d="m0 -34 2.8 5.6 6.2 .9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9Z" fill="#ffe3a0"/>',
+        top: '<path d="M-14.5 0 V-4 A14.5 14.5 0 0 1 14.5 -4 V0" fill="none" stroke="#f4f0ff" stroke-width="3.4"/><rect x="-18.5" y="-5" width="7" height="12" rx="3.5" fill="#7fd6c2"/><rect x="11.5" y="-5" width="7" height="12" rx="3.5" fill="#7fd6c2"/>' },
+      { name: 'Дима', coat: '#3fae9a', hair: '#8a5a2a', skin: '#f6d2b0', // очки и полосатый свитер
+        wear: '<path d="M-15.5 -29 H15.5 M-18 -18 H18" stroke="#f4fff9" stroke-width="5"/>',
+        top: '<path d="M-9 -14 L-6 -21 L-1 -15 L4 -21 L8 -14Z" fill="#8a5a2a"/><g fill="#fff" fill-opacity=".35" stroke="#3a2630" stroke-width="1.6"><circle cx="-5" cy="1" r="4.4"/><circle cx="5" cy="1" r="4.4"/></g>' },
+      { name: 'Саша', dress: true, coat: '#ffc84a', hair: '#d9653b', skin: '#fbdcc4', // длинные рыжие волосы, горошек
+        back: '<path d="M-15 -4 Q-20 22 -14 28 H14 Q20 22 15 -4Z" fill="#d9653b"/>',
+        wear: '<g fill="#fff7dc"><circle cx="-7" cy="-30" r="2.2"/><circle cx="4" cy="-33" r="2.2"/><circle cx="-13" cy="-15" r="2.4"/><circle cx="-2" cy="-20" r="2.4"/><circle cx="9" cy="-24" r="2.2"/><circle cx="12" cy="-11" r="2.4"/><circle cx="2" cy="-9" r="2.2"/></g>',
+        top: '<path d="M9 -14 l-7 -5 v10Z M9 -14 l7 -5 v10Z" fill="#4fb6c9"/><circle cx="9" cy="-14" r="2.4" fill="#2f8fa3"/>' },
+      { name: 'Миша', coat: '#5aa2ee', hair: '#5a3a3a', skin: '#e8b996', // шапка с помпоном, дутая куртка
+        wear: '<path d="M-16 -29 Q0 -25 16 -29 M-18.5 -18 Q0 -14 18.5 -18" fill="none" stroke="#3b7fc6" stroke-width="2"/><path d="M0 -41 V-8" stroke="#eaf4ff" stroke-width="2"/>',
+        top: '<path d="M-14 -5 Q-14 -20 0 -20 Q14 -20 14 -5Z" fill="#ff6f7d"/><rect x="-15.5" y="-9" width="31" height="6.5" rx="3.2" fill="#fff1dc"/><circle cy="-21" r="5" fill="#fff1dc"/>' },
+      { name: 'Соня', dress: true, coat: '#f47fb0', hair: '#4a3040', skin: '#f2c9a5', // два хвостика, сердечко
+        back: '<path d="M-13 -5 Q-27 -4 -24 13 Q-17 11 -12 3Z M13 -5 Q27 -4 24 13 Q17 11 12 3Z" fill="#4a3040"/>',
+        wear: '<path d="M-24 -8 Q0 -2 24 -8" fill="none" stroke="#ffe0ec" stroke-width="3"/><path d="M0 -17c-7-4.5-8.5-8-8.5-10.5a4.3 4.3 0 0 1 8.5-1.5 4.3 4.3 0 0 1 8.5 1.5c0 2.5-1.5 6-8.5 10.5Z" fill="#fff1f6"/>',
+        top: '<circle cx="-14" cy="-4" r="3" fill="#ffe06a"/><circle cx="14" cy="-4" r="3" fill="#ffe06a"/>' },
+      { name: 'Паша', coat: '#8f7bea', hair: '#f0c465', skin: '#fbdcc4', // светлый вихор, длинный шарф
+        wear: '<path d="M7 -40 h8 l2 20 h-9Z" fill="#b9e05a"/><path d="M9 -23 h8" stroke="#7fa53a" stroke-width="2"/><rect x="-14" y="-45" width="28" height="8" rx="4" fill="#b9e05a"/>',
+        top: '<path d="M-14 -6 Q-16 -23 2 -23 Q13 -23 15 -15 Q9 -17 6 -14 Q13 -13 14 -5 Q4 -12 -14 -6Z" fill="#f0c465"/>' },
+      { name: 'Аня', dress: true, coat: '#54c4d6', hair: '#33242e', skin: '#b97f5c', // пышные кудри, ромашка
+        back: '<g fill="#33242e"><circle cx="-14" cy="-6" r="9"/><circle cx="14" cy="-6" r="9"/><circle cx="-15" cy="5" r="8"/><circle cx="15" cy="5" r="8"/><circle cx="-7" cy="-15" r="9"/><circle cx="7" cy="-15" r="9"/></g>',
+        wear: '<path d="M-19 -18 Q0 -12 19 -18 L24.5 -7 Q0 -2 -24.5 -7Z" fill="#f4fdff" fill-opacity=".85"/>',
+        top: '<g transform="translate(-10 -12)"><g fill="#fff"><circle cy="-3.5" r="2.5"/><circle cx="3.3" cy="-1" r="2.5"/><circle cx="2" cy="3" r="2.5"/><circle cx="-2" cy="3" r="2.5"/><circle cx="-3.3" cy="-1" r="2.5"/></g><circle r="2.3" fill="#ffc84a"/></g>' },
+      { name: 'Женя', coat: '#a8d64f', hair: '#6b4bb0', skin: '#f6d2b0', bun: true, // цветные волосы с пучком, комбинезон
+        wear: '<path d="M-12 -27 H12 V-8 H-12Z" fill="#4a6fb5"/><path d="M-10 -27 L-11 -38 M10 -27 L11 -38" stroke="#4a6fb5" stroke-width="4"/><circle cx="-9.5" cy="-26" r="1.7" fill="#ffe3a0"/><circle cx="9.5" cy="-26" r="1.7" fill="#ffe3a0"/><rect x="-5" y="-22" width="10" height="7" rx="2" fill="#6f92d6"/>' },
     ],
     stranger: [{ coat: '#6a6280', hood: '#595170', skin: '#d9c3b0' }, { coat: '#5f6a7a', hood: '#4a5565', skin: '#d4bca6' }],
     fake: [{ coat: '#a58a52', hair: '#6a5a8a', skin: '#e3c4a6' }, { coat: '#8a7a9a', hair: '#5a4a7a', skin: '#e0c0a0' }],
@@ -3152,27 +3177,31 @@ function close() {
     const head = k === 'stranger'
       ? `<circle r="17" fill="${L.hood}"/><circle cy="3" r="12.5" fill="${L.skin}"/>`
       : k === 'friend'
-        ? `<circle r="14" fill="${L.skin}"/><path d="M-14 -1 Q-14 -16 0 -16 Q14 -16 14 -1 Q8 -9 0 -9 Q-8 -9 -14 -1Z" fill="${L.hair}"/>${L.bun ? `<circle cy="-19" r="6" fill="${L.hair}"/>` : ''}<circle cx="-8" cy="5" r="2.6" fill="#f3a0a8" opacity=".55"/><circle cx="8" cy="5" r="2.6" fill="#f3a0a8" opacity=".55"/>`
+        ? `<circle r="14" fill="${L.skin}"/><path d="M-14 -1 Q-14 -16 0 -16 Q14 -16 14 -1 Q8 -9 0 -9 Q-8 -9 -14 -1Z" fill="${L.hair}"/>${L.bun ? `<circle cy="-19" r="6" fill="${L.hair}"/>` : ''}${L.top || ''}<circle cx="-8" cy="5" r="2.6" fill="#f3a0a8" opacity=".55"/><circle cx="8" cy="5" r="2.6" fill="#f3a0a8" opacity=".55"/>`
         : `<circle r="14" fill="${L.skin}"/><path d="M-15 -3 Q-15 -17 0 -17 Q15 -17 15 -3Z" fill="${L.hair}"/><path d="M8 -6 H22 Q22 -2 14 -2 H8Z" fill="#4a3a6a"/>`;
     const mouth = k === 'stranger' ? 'M-3.5 7 H3.5' : k === 'fake' ? 'M-4 6 Q0 9 4 6' : 'M-4 6 Q0 10 4 6';
     const fy = k === 'stranger' ? 3 : 1;
+    // У друзей шапки, пучки и кудри: подпись чуть выше, чтобы их не закрывать
+    const up = k === 'friend' ? ' transform="translate(0 -9)"' : '';
     return `${k === 'friend' ? '<circle cx="0" cy="-30" r="40" fill="url(#wglow)" opacity=".65"/>' : ''}
       <ellipse cy="3" rx="23" ry="5" fill="#0f0b1c" opacity=".5"/>
       <g class="gl"><rect x="-10" y="-14" width="7" height="14" rx="3.5" fill="#3b3354"/></g>
       <g class="gr"><rect x="3" y="-14" width="7" height="14" rx="3.5" fill="#3b3354"/></g>
-      <g class="gb"><path d="M-20 -8 Q-20 -42 0 -42 Q20 -42 20 -8Z" fill="${L.coat}"/>${arm}
+      <g class="gb">${L.back ? `<g transform="translate(0 -56)">${L.back}</g>` : ''}<path d="${L.dress ? 'M-26 -7 Q-15 -42 0 -42 Q15 -42 26 -7 Q0 -1 -26 -7Z' : 'M-20 -8 Q-20 -42 0 -42 Q20 -42 20 -8Z'}" fill="${L.coat}"/>${L.wear || ''}${arm}
         <g class="gh" transform="translate(0 -56)">${head}
           <g transform="translate(0 ${fy})"><g class="ge"><circle cx="-4.5" cy="0" r="1.7" fill="#3a2630"/><circle cx="4.5" cy="0" r="1.7" fill="#3a2630"/></g>
           <path class="gj" d="M-7 1 Q-4.5 -2 -2 1 M2 1 Q4.5 -2 7 1" fill="none" stroke="#3a2630" stroke-width="1.5" stroke-linecap="round" style="display:none"/>
           <path class="gm" d="${mouth}" fill="none" stroke="#3a2630" stroke-width="1.6" stroke-linecap="round"/></g>
         </g></g>
-      <g class="gchip">${chip}</g>
-      <g class="gbub" opacity="0" transform="translate(0 -104)"><rect x="-19" y="-30" width="38" height="28" rx="12" fill="#fbeeff"/><path d="M-5 -3 L0 6 L5 -3Z" fill="#fbeeff"/><g transform="translate(0 -16)">${icon(g.win)}</g></g>
+      <g class="gchip"${up}>${chip}</g>
+      <g class="gbub" opacity="0" transform="translate(0 ${k === 'friend' ? -113 : -104})"><rect x="-19" y="-30" width="38" height="28" rx="12" fill="#fbeeff"/><path d="M-5 -3 L0 6 L5 -3Z" fill="#fbeeff"/><g transform="translate(0 -16)">${icon(g.win)}</g></g>
       <circle class="ghit" cy="-50" r="40" fill="transparent"/>`;
   }
   function makeGuest(kind, win, side, x, tx, y) {
-    const look = LOOKS[kind][Math.random() * LOOKS[kind].length | 0];
-    const pool = kind === 'fake' ? FAKES : FRIENDS, name = pool[Math.random() * pool.length | 0];
+    // Один и тот же друг не приходит дважды сразу
+    const free = LOOKS[kind].filter((l) => kind !== 'friend' || !guests.some((o) => !o.dead && o.look === l));
+    const look = free[Math.random() * free.length | 0];
+    const name = look.name || FAKES[Math.random() * FAKES.length | 0];
     const tagText = kind === 'friend' ? `${name} · ${3 + (Math.random() * 20 | 0)} общих` : kind === 'fake' ? `${name} · 0 общих` : 'Не в друзьях';
     const g = { id: ++gid, kind, win, side, x, tx, y, sc: 0.9 + (y - 552) / 32 * 0.18, phase: 'walk', t: 0, look, tagText, dead: false, resolved: false, mood: '' };
     g.el = el('g', { class: 'gg', 'data-gid': g.id }, guestL);

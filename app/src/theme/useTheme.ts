@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { reachFrom, rings } from '../fx';
+import { reachFrom } from '../fx';
 
 /**
  * 'day' - светлая тема, это :root, отдельного CSS-блока не требует.
@@ -104,6 +104,8 @@ function finishWave() {
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const WAVE_MS = 650;
 const STEPS = 60;
+/** Во сколько раз сияние шире самого круга */
+const HALO = 1.35;
 
 /**
  * Меняет тему. Если передана точка нажатия, от неё расходится круг нового
@@ -119,7 +121,6 @@ function change(next: ThemeId, origin?: Origin) {
   finishWave();
   if (!origin || reducedMotion()) {
     commit(next);
-    if (origin) rings(origin.x, origin.y);
     return;
   }
 
@@ -164,6 +165,20 @@ function change(next: ThemeId, origin?: Origin) {
   // Рамка ровно по экрану: круг не выходит за «телефон»
   const frame = document.createElement('div');
   frame.className = 'theme-wave-frame';
+
+  // Мягкое сияние нового цвета по краю круга: цвет разливается, а не
+  // обрезается ровной линией. Лежит под кругом, видна только кромка.
+  const halo = document.createElement('div');
+  halo.className = 'theme-halo';
+  halo.setAttribute('data-theme', next);
+  const glow = radius * HALO;
+  Object.assign(halo.style, {
+    left: `${ox - glow}px`,
+    top: `${oy - glow}px`,
+    width: `${glow * 2}px`,
+    height: `${glow * 2}px`,
+  });
+  frame.appendChild(halo);
   frame.appendChild(circle);
   app.appendChild(frame);
 
@@ -173,8 +188,6 @@ function change(next: ThemeId, origin?: Origin) {
   clone.querySelectorAll<HTMLElement>(scrollers).forEach((el, i) => {
     if (from[i]) el.scrollTop = from[i].scrollTop;
   });
-
-  rings(origin.x, origin.y);
 
   // Круг растёт, а копия внутри так же уменьшается: в сумме она стоит на
   // месте. Оба движения только transform, их ведёт видеокарта, поэтому
@@ -190,7 +203,8 @@ function change(next: ThemeId, origin?: Origin) {
   const opts: KeyframeAnimationOptions = { duration: WAVE_MS, easing: 'linear', fill: 'forwards' };
   const grow = circle.animate(outerKf, opts);
   const hold = clone.animate(innerKf, opts);
-  wave = { frame, anims: [grow, hold], next };
+  const shine = halo.animate(outerKf, opts);
+  wave = { frame, anims: [grow, hold, shine], next };
 
   // Страховка: если анимацию придержали (фоновая вкладка, слабый телефон),
   // новый цвет всё равно должен примениться, а не ждать неизвестно сколько

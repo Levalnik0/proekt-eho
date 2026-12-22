@@ -16,37 +16,23 @@ import zlib
 
 TEAL = (0x45, 0xA9, 0xA8)
 NAVY = (0x1E, 0x3F, 0x68)
+SHARED = (0x8F, 0xD6, 0xD3)
+
+def arc(cx, cy, r, a0, a1, n=64):
+    """Дуга от угла a0 до a1 в градусах; 0 - вправо, 90 - вверх."""
+    return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cy - r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
 
 # Знак в координатах viewBox 0..100 — один в один с EchoLogo.tsx
-MARK = {
-    "adult": {"color": NAVY, "turn": -9, "pivot": (32, 72),
-              "head": (32, 27, 11),
-              "body": ((15, 72), (15, 49), (49, 49), (49, 72))},
-    "kid": {"color": TEAL, "turn": 9, "pivot": (68, 72),
-            "head": (68, 41, 8),
-            "body": ((55, 72), (55, 55), (81, 55), (81, 72))},
-}
-
-
-def bezier(p0, c1, c2, p1, n=48):
-    pts = []
-    for i in range(n + 1):
-        t = i / n
-        u = 1 - t
-        pts.append((
-            u**3 * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t**3 * p1[0],
-            u**3 * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t**3 * p1[1],
-        ))
-    return pts
-
-
-def transform(pt, turn, pivot, scale, offset):
-    """Поворот вокруг точки, затем масштаб и сдвиг всей группы."""
-    a = math.radians(turn)
-    dx, dy = pt[0] - pivot[0], pt[1] - pivot[1]
-    x = pivot[0] + dx * math.cos(a) - dy * math.sin(a)
-    y = pivot[1] + dx * math.sin(a) + dy * math.cos(a)
-    return (offset[0] + x * scale, offset[1] + y * scale)
+_T = math.degrees(math.acos(15 / 27))  # где плечи пересекаются, x = 50
+MARK = [
+    ("circle", (34, 28, 13), NAVY),
+    ("circle", (66, 28, 13), TEAL),
+    ("poly", arc(35, 73, 27, 180, 0) + [(62, 84)] + arc(17, 75, 9, 270, 180), NAVY),
+    ("poly", arc(65, 73, 27, 180, 0) + arc(83, 75, 9, 0, -90) + [(38, 84)], TEAL),
+    ("poly", arc(35, 73, 27, _T, 0) + [(62, 84), (38, 84)] + arc(65, 73, 27, 180, 180 - _T), SHARED),
+]
 
 
 def poly_spans(poly, y):
@@ -85,18 +71,14 @@ def rounded_rect_span(size, radius, y):
 
 
 def mark_bbox():
-    """Габариты знака после поворотов — чтобы вписать его в плитку по центру."""
+    """Габариты знака — чтобы вписать его в плитку по центру."""
     xs, ys = [], []
-    for part in MARK.values():
-        turn, pivot = part["turn"], part["pivot"]
-        cx, cy, r = part["head"]
-        c = transform((cx, cy), turn, pivot, 1.0, (0, 0))
-        xs += [c[0] - r, c[0] + r]
-        ys += [c[1] - r, c[1] + r]
-        for p in bezier(*part["body"]):
-            q = transform(p, turn, pivot, 1.0, (0, 0))
-            xs.append(q[0])
-            ys.append(q[1])
+    for kind, data, _ in MARK:
+        if kind == "circle":
+            cx, cy, r = data
+            data = [(cx - r, cy - r), (cx + r, cy + r)]
+        xs += [x for x, _ in data]
+        ys += [y for _, y in data]
     return min(xs), min(ys), max(xs), max(ys)
 
 
@@ -114,14 +96,13 @@ def render(size, pad, radius_ratio, out):
     )
 
     shapes = []
-    for part in MARK.values():
-        turn, pivot, color = part["turn"], part["pivot"], part["color"]
-        cx, cy, r = part["head"]
-        c = transform((cx, cy), turn, pivot, scale, offset)
-        shapes.append(("circle", (c[0], c[1], r * scale), color))
-        curve = bezier(*part["body"])
-        poly = [transform(p, turn, pivot, scale, offset) for p in curve]
-        shapes.append(("poly", poly, color))
+    for kind, data, color in MARK:
+        if kind == "circle":
+            cx, cy, r = data
+            placed = (offset[0] + cx * scale, offset[1] + cy * scale, r * scale)
+        else:
+            placed = [(offset[0] + x * scale, offset[1] + y * scale) for x, y in data]
+        shapes.append((kind, placed, color))
 
     # Слои снизу вверх: подложка, затем фигуры в порядке отрисовки
     palette = [(255, 255, 255)] + [color for _, _, color in shapes]

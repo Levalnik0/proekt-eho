@@ -98,7 +98,7 @@ export function MirrorScreen({ mirror, onExit }: { mirror: Mirror; onExit: () =>
                     onClick={() => pick(q.id, o.id, mirror.questions.indexOf(q))}
                   >
                     {o.text}
-                    {revealed && isKid && <span className="choice__tag">так отвечают чаще</span>}
+                    {revealed && isKid && <span className="choice__tag">типичный ответ</span>}
                   </button>
                 </li>
               );
@@ -109,7 +109,7 @@ export function MirrorScreen({ mirror, onExit }: { mirror: Mirror; onExit: () =>
             <div className="reveal">
               <div className={`reveal__verdict${picked[q.id] === q.kidAnswer ? ' is-hit' : ''}`}>
                 {picked[q.id] === q.kidAnswer
-                  ? 'Совпало с частым ответом'
+                  ? 'Совпало с типичным ответом'
                   : 'Не совпало - и это интересно'}
               </div>
               <div className="reveal__quote">

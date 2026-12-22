@@ -1,196 +1,119 @@
 import { useState } from 'react';
-import { IconBack } from '../components/icons';
+import { ClubHost, PodFrame } from '../club/ClubHost';
+import { Critter } from '../club/Critter';
+import { CRITTERS, isGameCode } from '../club/podstavnoy';
+import { PodstavnoyGame } from '../club/PodstavnoyGame';
 import { tryUnlockLab } from '../games/lab';
 
 /**
- * Формат офлайн-встреч ещё обсуждается, поэтому программа не видна всем
- * подряд - открывается кодом, который называет ведущий на самой встрече.
+ * Сценарии встреч нужны ведущему, а не детям, поэтому открываются кодом
+ * из методической инструкции. Участники вводят четыре цифры - код игры.
  * Это не защита данных, а просто занавес: код живёт в коде приложения,
  * без сервера.
  */
 const CLUB_CODE = 'навигатор90';
 const UNLOCK_KEY = 'echo.club.unlocked';
 
-function useClubGate() {
-  const [unlocked, setUnlocked] = useState(() => {
-    try {
-      return localStorage.getItem(UNLOCK_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
-
-  const tryUnlock = (code: string) => {
-    const ok = code.trim().toLowerCase() === CLUB_CODE;
-    if (ok) {
-      setUnlocked(true);
-      try {
-        localStorage.setItem(UNLOCK_KEY, '1');
-      } catch {
-        // приватный режим - просто не запомнится между визитами
-      }
-    }
-    return ok;
-  };
-
-  return { unlocked, tryUnlock };
+function wasUnlocked() {
+  try {
+    return localStorage.getItem(UNLOCK_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
-/**
- * Программа офлайн-встречи «Клуб навигаторов».
- * Экран нужен ведущему - школьному психологу или классному руководителю,
- * поэтому здесь тайминг и реплики, а не общие слова.
- */
-const PROGRAM = [
-  {
-    time: '0-10 мин',
-    title: 'Вход без представлений',
-    text: 'Не «расскажите о себе», а сразу дело: каждый пишет на стикере одно слово из интернета, которое, по его мнению, не знает человек напротив. Взрослые и дети - вперемешку.',
-  },
-  {
-    time: '10-25 мин',
-    title: 'Смена ролей',
-    text: 'Дети получают роль родителя, взрослые - роль десятилетнего. Разыгрывается сцена «телефон за ужином». Задача не сыграть смешно, а продержаться в роли до конца.',
-  },
-  {
-    time: '25-40 мин',
-    title: 'Разбор без победителей',
-    text: 'Вопрос по кругу - один и тот же: «Что было труднее всего в вашей роли?» Ведущий не комментирует ответы и не подводит к морали.',
-  },
-  {
-    time: '40-60 мин',
-    title: 'Квест в парах',
-    text: 'Пары «взрослый + ребёнок» (не свои - чужие) проходят «48 часов» в приложении. В точках паузы телефон откладывается: обсуждение вслух.',
-  },
-  {
-    time: '60-75 мин',
-    title: 'Карта решений на стене',
-    text: 'Пары переносят свои расхождения на общий ватман. Видно: расходятся все, и примерно в одних и тех же местах. Это снимает ощущение «только у нас так».',
-  },
-  {
-    time: '75-90 мин',
-    title: 'Своя история',
-    text: 'Дети придумывают новую ситуацию для квеста - то, что было с ними или с друзьями. Лучшие сценарии психолог заносит в приложение, автор указывается.',
-  },
-];
+function tryUnlock(code: string) {
+  const ok = code.replace(/\s/g, '').toLowerCase() === CLUB_CODE;
+  if (ok) {
+    try {
+      localStorage.setItem(UNLOCK_KEY, '1');
+    } catch {
+      // приватный режим - просто не запомнится между визитами
+    }
+  }
+  return ok;
+}
 
-const RULES = [
-  'Никаких «правильных» ответов от ведущего. Ведущий задаёт вопросы, а не подводит итоги.',
-  'Пары составляются из чужих взрослых и детей. Со своим родителем ребёнок играет роль, а не себя.',
-  'Ничего из сказанного на встрече не выносится родителям поимённо.',
-  'Взрослый, который отказался играть роль ребёнка, остаётся наблюдателем без уговоров.',
-];
+type View = 'choose' | 'play' | 'lead' | 'host';
 
-export function ClubScreen({
-  onBack,
-  onOpenLab,
-}: {
+export function ClubScreen({ onBack, onOpenLab, invite }: {
   onBack: () => void;
   onOpenLab: () => void;
+  /** Код из QR ведущего: сразу открывает игру */
+  invite?: string | null;
 }) {
-  const { unlocked, tryUnlock } = useClubGate();
+  const [view, setView] = useState<View>('choose');
+  const [game, setGame] = useState<string | null>(() => (invite && isGameCode(invite) ? invite : null));
   const [code, setCode] = useState('');
   const [error, setError] = useState(false);
 
-  if (!unlocked) {
-    return (
-      <div className="screen">
-        <div className="topbar">
-          <button className="topbar__back" onClick={onBack} aria-label="Назад">
-            <IconBack size={22} />
-          </button>
-          <h1 className="topbar__title">Клуб навигаторов</h1>
-          <span className="topbar__spacer" />
-        </div>
+  if (game) return <PodstavnoyGame code={game} onExit={() => setGame(null)} />;
+  if (view === 'host') return <ClubHost onExit={() => setView('choose')} onPlay={setGame} />;
 
-        <form
-          className="gate"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // Код игр ведёт сразу в «Лабораторию», код встречи открывает программу
-            if (tryUnlockLab(code)) {
-              onOpenLab();
-            } else if (!tryUnlock(code)) {
-              setError(true);
-            }
-          }}
-        >
-          <input
-            className="checker__input" aria-label="Код" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-            value={code}
-            onChange={(e) => {
-              setCode(e.target.value);
-              setError(false);
-            }}
-            placeholder="Код встречи"
-            autoFocus
-          />
-          <p className="checker__privacy">Код скажет ведущий встречи.</p>
-          {error && (
-            <p role="alert" className="checker__privacy" style={{ color: 'var(--danger, #c0392b)' }}>
-              Не тот код. Ещё раз?
-            </p>
-          )}
-          <button type="submit" className="btn btn--primary btn--wide">
-            Открыть
-          </button>
-        </form>
-      </div>
+  const open = (next: View) => {
+    setCode('');
+    setError(false);
+    setView(next);
+  };
+
+  if (view === 'choose') {
+    return (
+      <PodFrame
+        tab view="choose" back onBack={onBack}
+        head={<>
+          <h1 className="pod-title">Клуб</h1>
+          <div className="bands is-two">
+            <button style={{ background: CRITTERS[0].color }} onClick={() => open('play')}>
+              <em>Я играю</em><span>Есть код из 4 цифр</span>
+              <i style={{ color: '#ffd5ca' }}><Critter n={1} /></i>
+            </button>
+            <button style={{ background: CRITTERS[2].color }} onClick={() => open(wasUnlocked() ? 'host' : 'lead')}>
+              <em>Я веду</em><span>Сценарии встреч</span>
+              <i style={{ color: '#cee9ff' }}><Critter n={3} /></i>
+            </button>
+          </div>
+        </>}
+      />
     );
   }
 
+  const play = view === 'play';
+  const submit = (raw: string) => {
+    if (isGameCode(raw)) setGame(raw.trim());
+    else if (!play && tryUnlockLab(raw)) onOpenLab();
+    else if (!play && tryUnlock(raw)) open('host');
+    else setError(true);
+  };
   return (
-    <div className="screen">
-      <div className="topbar">
-        <button className="topbar__back" onClick={onBack} aria-label="Назад">
-          <IconBack size={22} />
-        </button>
-        <h1 className="topbar__title">Программа встречи</h1>
-        <span className="topbar__spacer" />
-      </div>
-
-      <p className="section-lead">
-        Сценарий на 90 минут для школьного психолога или классного руководителя.
-      </p>
-
-      <ul className="program">
-        {PROGRAM.map((p) => (
-          <li key={p.time}>
-            <span className="program__time">{p.time}</span>
-            <b className="program__title">{p.title}</b>
-            <span className="program__text">{p.text}</span>
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="section-title">Правила ведущего</h2>
-      <ul className="section-points">
-        {RULES.map((r) => (
-          <li key={r}>{r}</li>
-        ))}
-      </ul>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (tryUnlockLab(code)) onOpenLab();
-          else setError(true);
-        }}
-      >
-        <input
-          className="checker__input" aria-label="Код" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-          value={code}
-          onChange={(e) => {
-            setCode(e.target.value);
-            setError(false);
+    <PodFrame
+      tab view={view} back onBack={() => open('choose')} color={CRITTERS[play ? 0 : 2].color}
+      head={
+        <form
+          id="club-code"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(code);
           }}
-          placeholder="Другой код"
-        />
-        {error && <p className="checker__privacy">Не тот код. Ещё раз?</p>}
-        <button type="submit" className="btn btn--wide">
-          Открыть
-        </button>
-      </form>
-    </div>
+        >
+          <h1 className="pod-h">{play ? 'Введи код игры' : 'Введите код ведущего'}</h1>
+          <p className="pod-lead">{play ? 'Его покажет ведущий.' : 'Он есть в методической инструкции.'}</p>
+          <input
+            className={`code-field${play ? ' is-digits' : ''}`}
+            aria-label="Код" autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} autoFocus
+            inputMode={play ? 'numeric' : 'text'} maxLength={play ? 4 : 30}
+            value={code}
+            onChange={(e) => {
+              const v = play ? e.target.value.replace(/\D/g, '') : e.target.value;
+              setCode(v);
+              setError(false);
+              // Четыре цифры набраны - игра открывается сама
+              if (play && isGameCode(v)) submit(v);
+            }}
+          />
+          {error && <p role="alert" className="pod-lead"><b>Не тот код. Ещё раз?</b></p>}
+        </form>
+      }
+      actions={<button type="submit" form="club-code" className="pod-btn">Открыть</button>}
+    />
   );
 }

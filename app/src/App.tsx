@@ -235,7 +235,7 @@ export default function App() {
       <main className="app__body">
         {path === 'profile' && <ProfileScreen />}
         {path === 'settings' && <SettingsScreen />}
-        {path === 'club' && <ClubScreen onBack={back} onOpenLab={() => go('game/lab')} />}
+        {path === 'club' && <ClubScreen onBack={back} onOpenLab={() => go('game/lab')} invite={params.get('code')} />}
         {path === 'check-message' && <CheckerScreen onExit={back} />}
         {path === 'crisis-protocol' && <CrisisScreen onBack={back} />}
         {path === 'feedback' && <FeedbackScreen onBack={back} />}
