@@ -138,7 +138,7 @@ function change(next: ThemeId, origin?: Origin) {
   // Копия экрана в новом цвете: под волной видны те же карточки и кнопки,
   // а не пустой фон. Атрибут data-theme даёт копии переменные новой темы.
   const clone = app.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('.echo-ring, .theme-wave-frame').forEach((n) => n.remove());
+  clone.querySelectorAll('.theme-wave-frame').forEach((n) => n.remove());
   clone.classList.add('theme-clone');
   clone.setAttribute('data-theme', next);
   clone.setAttribute('aria-hidden', 'true');

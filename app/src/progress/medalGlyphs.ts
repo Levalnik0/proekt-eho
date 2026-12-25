@@ -31,4 +31,5 @@ export const MEDAL_STYLE: Record<string, [MedalShape, number]> = {
   'swipe-perfect': ['scallop', 6],
   'slang-first': ['soft', 0],
   'family-round': ['flower', 4],
+  secret: ['flower', 0],
 };

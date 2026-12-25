@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useDialog } from '../components/useDialog';
 import { BADGE_BY_ID } from './badges';
 import { buzz } from '../fx';
-import { MedalStage } from './MedalIcon';
+import { flyToShelf, MedalStage } from './MedalCoin';
 
 /**
  * Карточка новой медали.
@@ -26,10 +26,14 @@ export function BadgeCard(props: { badgeId: string; onClose: () => void }) {
 function BadgeCardView({ badgeId, onClose }: { badgeId: string; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
-  const take = () => setLeaving(true);
+  const take = () => {
+    if (leaving) return;
+    flyToShelf(ref.current);
+    setLeaving(true);
+  };
   useDialog(ref, take);
 
-  // Закрываем после того, как карточка уедет вниз
+  // Закрываем после того, как карточка растает
   const done = useRef(onClose);
   done.current = onClose;
   useEffect(() => {
@@ -38,7 +42,11 @@ function BadgeCardView({ badgeId, onClose }: { badgeId: string; onClose: () => v
     return () => window.clearTimeout(t);
   }, [leaving]);
 
-  useEffect(() => buzz('good'), []);
+  // Вибрация в тот миг, когда медаль садится на место
+  useEffect(() => {
+    const t = window.setTimeout(() => buzz('good'), 1100);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const badge = BADGE_BY_ID[badgeId];
   if (!badge) return null;

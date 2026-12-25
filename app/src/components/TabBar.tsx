@@ -10,6 +10,7 @@ export function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) =
         return (
           <button
             key={tab}
+            data-tab={tab}
             className={`tabbar__item${isActive ? ' is-active' : ''}`}
             onClick={() => onSelect(tab)}
             aria-current={isActive ? 'page' : undefined}

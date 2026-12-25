@@ -1,13 +1,13 @@
 import { labUnlocked } from '../games/lab';
 import { labGameOfDay, labRank } from '../games/labRank';
 import { IconBack } from '../components/icons';
-import { Scene } from '../components/scenes';
+import { Thing } from '../components/Thing';
 import { buzz } from '../fx';
 import { useProgress } from '../progress/useProgress';
 import { tileStyle, type Section } from '../routes';
 
 /**
- * Раздел: сетка плиток, а не список. На каждой плитке сценка и название
+ * Раздел: сетка плиток, а не список. На каждой плитке предмет и название
  * из одного-двух слов. Подписей вроде «Переписка с выборами · 4 финала»
  * здесь больше нет: они только мешали выбрать, да ещё и подсказывали
  * развязку заранее.
@@ -73,9 +73,9 @@ export function SectionScreen({
                   onOpen(a.route);
                 }}
               >
+                <Thing of={a.route} />
                 <span className="tile__label">{a.label}</span>
-                {a.route === today && <span className="tile__x2">×2 сегодня</span>}
-                <Scene route={a.route} />
+                {a.route === today && <span className="tile__x2" role="img" aria-label="сегодня вдвое больше опыта">×2</span>}
                 {isDone(a.route) && (
                   <span className="tile__done" role="img" aria-label="пройдено">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">

@@ -4001,7 +4001,6 @@ function relayJoin(topic, onMsg, onState) {
   const me = Math.random().toString(36).slice(2, 10), seen = new Set(), socks = [];
   const enc = new TextEncoder(), dec = new TextDecoder();
   let n = 0, closed = false, up = 0;
-  const states = {}; // какие серверы сейчас на связи: для понятной диагностики
   const str = (t) => { const b = enc.encode(t); return [b.length >> 8, b.length & 255, ...b]; };
   const pkt = (type, body) => { const len = []; let x = body.length; do { let d = x % 128; x = x / 128 | 0; if (x) d |= 128; len.push(d); } while (x); return new Uint8Array([type, ...len, ...body]); };
   function open(url) {
@@ -4019,7 +4018,7 @@ function relayJoin(topic, onMsg, onState) {
         if (buf.length < i + len) return;
         const type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len);
         if (type === 2) { if (body[1] === 0) ws.send(pkt(0x82, [0, 1, ...str(topic), 0])); }
-        else if (type === 9) { s.ok = true; states[url] = true; up++; onState && onState(up); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 30000); }
+        else if (type === 9) { s.ok = true; up++; onState && onState(up); ping = setInterval(() => { try { ws.send(new Uint8Array([0xC0, 0])); } catch (e) {} }, 30000); }
         else if (type === 3) {
           const tl = body[0] << 8 | body[1];
           try { const o = JSON.parse(dec.decode(body.subarray(2 + tl))); if (o && o.f !== me && !seen.has(o.f + ':' + o.n)) { seen.add(o.f + ':' + o.n); onMsg(o.d, o.f); } } catch (e) {}
@@ -4027,7 +4026,7 @@ function relayJoin(topic, onMsg, onState) {
       }
     };
     const drop = () => {
-      if (s.gone) return; s.gone = true; clearInterval(ping); states[url] = false;
+      if (s.gone) return; s.gone = true; clearInterval(ping);
       if (s.ok) { s.ok = false; up--; onState && onState(up); }
       const k = socks.indexOf(s); if (k >= 0) socks.splice(k, 1);
       if (!closed) setTimeout(() => { if (!closed) open(url); }, 3000);
@@ -4037,8 +4036,6 @@ function relayJoin(topic, onMsg, onState) {
   RELAYS.forEach(open);
   return {
     get up() { return up; },
-    /** Список «сервер → есть связь», например [['emqx', true], ['hivemq', false]] */
-    get servers() { return RELAYS.map((u) => { const p = new URL(u).hostname.split('.'); return [p[p.length - 2], !!states[u]]; }); },
     send(d) { const p = pkt(0x30, [...str(topic), ...enc.encode(JSON.stringify({ f: me, n: ++n, d }))]); socks.forEach((s) => { if (s.ok) try { s.ws.send(p); } catch (e) {} }); },
     close() { closed = true; socks.slice().forEach((s) => { try { s.ws.close(); } catch (e) {} }); },
   };
@@ -7024,7 +7021,6 @@ function relayJoin(topic, onMsg, onState) {
     if (!d || !d.t || !NET) return;
     if (d.t === 'hi') {
       if (!NET.host || G) return;
-      if (d.v !== GLV) { NET.stale = performance.now(); if (performance.now() - (NET.vT || 0) > 5000) { NET.vT = performance.now(); toast('Кто-то зашёл со старой версией игры. Пусть обновит страницу'); } paintNet(); return; }
       const id = String(d.id || '').slice(0, 12); if (!id || id === myId) return;
       let m = NET.members.get(id);
       if (!m) { if (NET.members.size >= 10) return; m = { id, col: null }; NET.members.set(id, m); snd.tap(); }
@@ -7035,10 +7031,10 @@ function relayJoin(topic, onMsg, onState) {
       if (NET.total < NET.members.size) NET.total = NET.members.size;
       paintLobby(); return;
     }
-    if (d.t === 'lobby') { if (NET.host || G) return; if (d.v !== GLV) { NET.stale = performance.now(); if (performance.now() - (NET.vT || 0) > 5000) { NET.vT = performance.now(); toast('У создателя комнаты другая версия игры. Обнови страницу и зайди снова'); } paintNet(); return; } NET.list = Array.isArray(d.list) ? d.list : []; NET.total = d.total; NET.seenL = performance.now(); paintLobby(); return; }
-    if (d.t === 'start') { if (NET.host || G || d.v !== GLV || !Array.isArray(d.ps) || !d.ps.some((p) => p.id === myId)) return; clearInterval(lobbyT); startGame(d); return; }
+    if (d.t === 'lobby') { if (NET.host || G) return; NET.list = Array.isArray(d.list) ? d.list : []; NET.total = d.total; NET.seenL = performance.now(); paintLobby(); return; }
+    if (d.t === 'start') { if (NET.host || G || !Array.isArray(d.ps) || !d.ps.some((p) => p.id === myId)) return; clearInterval(lobbyT); startGame(d); return; }
     if (d.t === 'relobby') { if (NET.host) return; stopGame(); scrWait(); return; }
-    if (d.t === 'lp') { if (G || !L || d.v !== GLV || d.id === myId) return; const x = clamp(+d.x || 0, 0, LW), y = clamp(+d.y || 0, 0, LH); const q = L.pos[d.id] || (L.pos[d.id] = { x, y }); q.tx = x; q.ty = y; q.dir = d.d < 0 ? -1 : 1; return; }
+    if (d.t === 'lp') { if (G || !L || !d.id || d.id === myId) return; const x = clamp(+d.x || 0, 0, LW), y = clamp(+d.y || 0, 0, LH); const q = L.pos[d.id] || (L.pos[d.id] = { x, y }); q.tx = x; q.ty = y; q.dir = d.d < 0 ? -1 : 1; return; }
     if (!G) return;
     if (d.t === 'p') { const p = P(d.id); if (!p || p.id === G.me) return; if (p.gone) { p.gone = false; p.bot = false; p.ai = null; } if (p.bot) return; p.tx = d.x; p.ty = d.y; p.dir = d.d; p.vent = d.v; p.seen = G.c; return; }
     if (G.host) { if (d.t === 'a' && d.a) hostAct(d.a); return; }
@@ -7058,7 +7054,7 @@ function relayJoin(topic, onMsg, onState) {
   function netOpen(code, host) {
     netClose();
     myId = Math.random().toString(36).slice(2, 10);
-    NET = { host, code, members: new Map(), list: [], total: opts.total, up: 0, seenL: 0, started: false, t0: performance.now(), stale: 0 };
+    NET = { host, code, members: new Map(), list: [], total: opts.total, up: 0, seenL: 0, started: false };
     if (host) NET.members.set(myId, { id: myId, nick: opts.nick, col: opts.col, kind: opts.kind, hat: opts.hat, seen: Infinity });
     link = relayJoin('eho-proekt/glitch/' + code, onNet, (n) => { if (NET) { NET.up = n; paintNet(); } });
     lobbyStart();
@@ -7076,16 +7072,9 @@ function relayJoin(topic, onMsg, onState) {
   }
   function paintNet() {
     const el = $('#gl-net'); if (!el || !NET) return;
-    const now = performance.now(), inRoom = !NET.host && now - NET.seenL < 6000 && NET.seenL, stale = NET.stale && now - NET.stale < 25000;
-    let txt, cls = '';
-    if (!NET.up) txt = 'Ищем связь… Нужен интернет. Если долго не появляется, попробуй мобильный интернет вместо Wi-Fi или наоборот';
-    else if (stale) txt = NET.host ? 'Кто-то зашёл со старой версией игры. Пусть закроет страницу и откроет echo-play.ru заново' : 'У создателя комнаты другая версия игры. Закрой страницу и открой echo-play.ru заново';
-    else if (NET.host) { txt = 'Связь есть. Друзья могут входить'; cls = 'ok'; if (now - NET.t0 > 20000 && lobbyList().length < 2) txt += '. Друга не видно: проверь код и что у вас обоих свежая версия игры'; }
-    else if (inRoom) { txt = 'Ты в комнате. Ждём, когда создатель начнёт'; cls = 'ok'; }
-    else txt = now - NET.t0 > 15000 ? 'Комнату с таким кодом не видно. Проверь код и что у создателя открыта свежая версия игры' : 'Ищем комнату с таким кодом…';
-    if (NET.up) txt += ` (связь: ${NET.up} из ${RELAYS.length}, версия игры ${GLV}; серверы: ${link ? link.servers.map(([n, ok]) => n + (ok ? ' ✓' : ' ✗')).join(', ') : ''})`;
-    else if (link) txt += ` (версия игры ${GLV}; серверы: ${link.servers.map(([n]) => n + ' ✗').join(', ')})`;
-    el.className = 'sf-net ' + cls; el.textContent = txt;
+    const inRoom = !NET.host && performance.now() - NET.seenL < 6000 && NET.seenL;
+    el.className = 'sf-net ' + (NET.up ? (NET.host || inRoom ? 'ok' : '') : 'bad');
+    el.textContent = !NET.up ? 'Ищем связь… Нужен интернет' : NET.host ? 'Связь есть. Друзья могут входить' : inRoom ? 'Ты в комнате. Ждём, когда создатель начнёт' : 'Ищем комнату с таким кодом…';
   }
   function paintLobby() {
     const list = lobbyList(), total = NET ? NET.total : opts.total;

@@ -4,6 +4,7 @@ import qrcode from 'qrcode-generator';
 import { useDialog } from '../components/useDialog';
 import { buzz } from '../fx';
 import { Critter } from './Critter';
+import { Thing } from '../components/Thing';
 import { CRITTERS, newGameCode } from './podstavnoy';
 import { HELP, minutesOf, RULES, SCENARIOS, type Card } from './scenarios';
 import { useAwake } from './useAwake';
@@ -194,9 +195,9 @@ export function ClubHost({ onExit, onPlay }: { onExit: () => void; onPlay: (code
           <h1 className="pod-h">Сколько у вас времени?</h1>
           <div className="bands">
             {SCENARIOS.map((s, i) => (
-              <button key={s.id} style={{ background: CRITTERS[BANDS[i] - 1].color }} onClick={() => go({ id: s.id, step: -1 })}>
+              <button key={s.id} style={{ '--tile': CRITTERS[BANDS[i] - 1].color } as CSSProperties} onClick={() => go({ id: s.id, step: -1 })}>
                 <b>{minutesOf(s)}</b><span>минут</span><em>{s.title}</em>
-                <i style={{ color: `color-mix(in srgb, ${CRITTERS[BANDS[i] - 1].color} 30%, #fff)` }}><Critter n={BANDS[i]} /></i>
+                <Thing of={`club/${s.id}`} />
               </button>
             ))}
           </div>

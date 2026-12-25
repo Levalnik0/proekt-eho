@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ClubHost, PodFrame } from '../club/ClubHost';
-import { Critter } from '../club/Critter';
 import { CRITTERS, isGameCode } from '../club/podstavnoy';
 import { PodstavnoyGame } from '../club/PodstavnoyGame';
+import { Thing } from '../components/Thing';
 import { tryUnlockLab } from '../games/lab';
 
 /**
@@ -61,15 +61,15 @@ export function ClubScreen({ onBack, onOpenLab, invite }: {
       <PodFrame
         tab view="choose" back onBack={onBack}
         head={<>
-          <h1 className="pod-title">Клуб</h1>
+          <h1 className="pod-title club-title">Клуб</h1>
           <div className="bands is-two">
-            <button style={{ background: CRITTERS[0].color }} onClick={() => open('play')}>
-              <em>Я играю</em><span>Есть код из 4 цифр</span>
-              <i style={{ color: '#ffd5ca' }}><Critter n={1} /></i>
+            <button style={{ '--tile': CRITTERS[0].color } as CSSProperties} onClick={() => open('play')}>
+              <em>Я играю</em><span>Есть код из 4 цифр</span>
+              <Thing of="club/play" />
             </button>
-            <button style={{ background: CRITTERS[2].color }} onClick={() => open(wasUnlocked() ? 'host' : 'lead')}>
+            <button style={{ '--tile': CRITTERS[2].color } as CSSProperties} onClick={() => open(wasUnlocked() ? 'host' : 'lead')}>
               <em>Я веду</em><span>Сценарии встреч</span>
-              <i style={{ color: '#cee9ff' }}><Critter n={3} /></i>
+              <Thing of="club/lead" />
             </button>
           </div>
         </>}

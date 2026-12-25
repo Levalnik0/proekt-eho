@@ -50,10 +50,7 @@ export function setHaptics(on: boolean) {
   if (on) buzz('select');
 }
 
-const reduced = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Прямоугольник «телефона»: волна и кольца не должны выходить за него */
+/** Прямоугольник «телефона»: волна не должна выходить за него */
 export function appRect() {
   const app = document.querySelector('.app');
   return app
@@ -66,26 +63,7 @@ export function reachFrom(x: number, y: number, r: DOMRect) {
   return Math.hypot(Math.max(x - r.left, r.right - x), Math.max(y - r.top, r.bottom - y));
 }
 
-/** Три кольца расходятся от точки нажатия: «эхо». Фирменный жест приложения. */
-export function rings(x: number, y: number) {
-  if (reduced()) return;
-  const host = document.querySelector('.app') ?? document.body;
-  const r = appRect();
-  // Кольцо доходит до края экрана, но не больше: так оно ровное и не тяжёлое
-  const size = Math.min(420, reachFrom(x, y, r) * 1.4);
-  [0, 160, 320].forEach((delay) => {
-    const el = document.createElement('div');
-    el.className = 'echo-ring';
-    el.style.left = `${x - r.left}px`;
-    el.style.top = `${y - r.top}px`;
-    el.style.animationDelay = `${delay}ms`;
-    el.style.setProperty('--ring-size', `${size}px`);
-    host.appendChild(el);
-    window.setTimeout(() => el.remove(), 1700);
-  });
-}
-
-/** Центр элемента в координатах окна: откуда запускать кольца и волну */
+/** Центр элемента в координатах окна: откуда запускать волну */
 export function centerOf(el: Element) {
   const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };

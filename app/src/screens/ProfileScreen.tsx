@@ -2,7 +2,11 @@ import { useRef, useState } from 'react';
 import { useDialog } from '../components/useDialog';
 import { BADGES, BADGE_BY_ID, type Badge } from '../progress/badges';
 import { useProgress } from '../progress/useProgress';
-import { MedalIcon, MedalStage, SecretMedal } from '../progress/MedalIcon';
+import { MedalCoin, MedalStage } from '../progress/MedalCoin';
+import { MedalIcon, SECRET_ID } from '../progress/MedalIcon';
+
+/** Медалей на одной полке */
+const IN_ROW = 3;
 
 /**
  * Одна полка медалей на всех. Переключателя «подросток / взрослый» больше
@@ -13,62 +17,66 @@ export function ProfileScreen() {
   const { progress } = useProgress();
   const [open, setOpen] = useState<string | null>(null);
 
-  const got = (id: string) => progress.badges.includes(id);
-  const all = [...BADGES].sort((a, b) => Number(got(b.id)) - Number(got(a.id)));
-  const earned = all.filter((b) => progress.badges.includes(b.id));
+  // Свежая медаль первой: за ней сюда и заходят
+  const earned = progress.badges.map((id) => BADGE_BY_ID[id]).filter(Boolean).reverse();
+  const rest = BADGES.filter((b) => !progress.badges.includes(b.id));
   // Скрытые медали не показываем заранее - их интереснее найти
-  const visible = all.filter((b) => !b.secret || progress.badges.includes(b.id));
-  const secretsLeft = all.filter((b) => b.secret && !progress.badges.includes(b.id)).length;
+  const closed = rest.filter((b) => !b.secret);
+  const secretsLeft = rest.length - closed.length;
+  // Полка всегда целая, даже если на последней медалей меньше
+  const onShelf = earned.length + closed.length + (secretsLeft ? 1 : 0);
+  const gaps = (IN_ROW - (onShelf % IN_ROW)) % IN_ROW;
 
   const detail = open ? BADGE_BY_ID[open] : null;
 
   return (
     <div className="screen">
-      <div className="topbar topbar--plain">
-        <h1 className="topbar__title">Медали</h1>
-      </div>
-
-      <div className="progress-line">
-        <div className="progress-line__head">
-          <span>
-            {earned.length} из {all.length}
-          </span>
-          {secretsLeft > 0 && <span className="progress-line__hint">есть скрытые</span>}
+      <header className="medal-hero">
+        <div className="medal-hero__text">
+          <h1>Медали</h1>
+          <p>
+            <b>{earned.length}</b> из {BADGES.length}
+          </p>
+          <div className="medal-hero__bar" aria-hidden="true">
+            <i style={{ width: `${(earned.length / BADGES.length) * 100}%` }} />
+          </div>
+          {secretsLeft > 0 && <span>Есть скрытые</span>}
         </div>
-        <div className="progress-line__track">
-          <i style={{ width: `${(earned.length / all.length) * 100}%` }} />
-        </div>
-      </div>
+        <MedalCoin key={earned[0]?.id} badgeId={earned[0]?.id ?? SECRET_ID} enter="turn" />
+      </header>
 
       <ul className="medals stagger">
-        {visible.map((b) => {
-          const got = progress.badges.includes(b.id);
-          return (
-            <li key={b.id}>
-              {got ? (
-                <button className="medal is-got" onClick={() => setOpen(b.id)}>
-                  <MedalIcon badgeId={b.id} size={92} />
-                  <span className="medal__title">{b.title}</span>
-                </button>
-              ) : (
-                // Ни названия, ни условия: за что медаль, догадываются сами по рисунку
-                <div className="medal" role="img" aria-label="Закрытая медаль">
-                  <MedalIcon badgeId={b.id} size={92} locked />
-                </div>
-              )}
-            </li>
-          );
-        })}
+        {earned.map((b) => (
+          <li key={b.id}>
+            <button className="medal is-got" onClick={() => setOpen(b.id)}>
+              <MedalIcon badgeId={b.id} />
+              <span className="medal__title">{b.title}</span>
+            </button>
+          </li>
+        ))}
+        {closed.map((b) => (
+          <li key={b.id}>
+            {/* Ни названия, ни условия: за что медаль, догадываются сами по рисунку */}
+            <div className="medal" role="img" aria-label="Закрытая медаль">
+              <MedalIcon badgeId={b.id} locked />
+            </div>
+          </li>
+        ))}
         {secretsLeft > 0 && (
           <li>
             <div className="medal medal--secret">
-              <SecretMedal size={92} />
-              <span className="medal__title">
-                Скрытых: {secretsLeft}
-              </span>
+              <MedalIcon badgeId={SECRET_ID} locked />
+              <span className="medal__title">Скрытых: {secretsLeft}</span>
             </div>
           </li>
         )}
+        {Array.from({ length: gaps }, (_, i) => (
+          <li key={`gap-${i}`} aria-hidden="true">
+            <div className="medal">
+              <span className="medal-pic" />
+            </div>
+          </li>
+        ))}
       </ul>
 
       {detail && (
