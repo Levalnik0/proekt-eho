@@ -22,6 +22,8 @@ function edgeOf(shape: MedalShape) {
       width: `${((length + 6) / 1000).toFixed(4)}em`,
       transform: `translate(-50%, -50%) translate(${((x + x2) / 2000).toFixed(4)}em, ${((y + y2) / 2000).toFixed(4)}em) rotate(${turn.toFixed(4)}rad) rotateX(90deg)`,
       '--light': `${Math.round(50 + 50 * Math.cos(turn))}%`,
+      // То же число долей: по нему ребро красят старые браузеры
+      '--lum': (0.5 + 0.5 * Math.cos(turn)).toFixed(2),
     } as CSSProperties);
   }
   return walls;
@@ -187,7 +189,7 @@ const BITS = Array.from({ length: 18 }, (_, i) => {
     '--up': `${-(38 + ((i * 29) % 62))}px`,
     '--spin': `${side * (90 + ((i * 53) % 200))}deg`,
     '--wait': `${(0.95 + (i % 6) * 0.05).toFixed(2)}s`,
-    '--paint': ['#ffc02e', '#faf2e4', '#2b2733', 'color-mix(in srgb, var(--medal) 60%, #2b2733)'][i % 4],
+    '--paint': ['#ffc02e', '#faf2e4', '#2b2733', 'var(--bit)'][i % 4],
   } as CSSProperties;
 });
 

@@ -83,7 +83,7 @@ export default function App() {
   // Имена из адреса ищем только среди своих ключей: иначе #/quest/constructor
   // нашёл бы функцию из прототипа объекта и приложение упало бы
   const own = <T,>(m: Record<string, T>, key: string | null): T | undefined =>
-    key !== null && Object.hasOwn(m, key) ? m[key] : undefined;
+    key !== null && Object.prototype.hasOwnProperty.call(m, key) ? m[key] : undefined;
   const seg = (prefix: string) => (path.startsWith(prefix) ? path.slice(prefix.length) : null);
   const quest = own(QUESTS, seg('quest/'));
   const mirror = own(MIRRORS, seg('mirror/'));

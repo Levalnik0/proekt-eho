@@ -18,6 +18,11 @@
     /* Поле вокруг «телефона» берёт цвет выбранной темы, а не светло-серый */
     background: color-mix(in srgb, var(--bg) 82%, #000);
   }
+  @supports not (color: color-mix(in srgb, red, red)) {
+    body {
+      background: linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)), var(--bg);
+    }
+  }
 
   #root {
     display: grid;
@@ -247,6 +252,11 @@ h2[tabindex='-1']:focus {
   color: var(--ink);
   /* Тонкая обводка: в тёмных темах круг «назад» иначе почти сливается с фоном */
   box-shadow: var(--sh-pill), inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .topbar__back {
+    box-shadow: var(--sh-pill), inset 0 0 0 1px rgba(var(--ink-rgb), 0.2);
+  }
 }
 
 .topbar__title {
@@ -900,6 +910,11 @@ h2[tabindex='-1']:focus {
     var(--echo-teal) 70%
   );
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .medal-hero {
+    background: radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%), var(--echo-teal);
+  }
+}
 
 .medal-hero .coin { --coin: min(164px, 42vw); }
 
@@ -934,7 +949,7 @@ h2[tabindex='-1']:focus {
   height: 10px;
   margin-bottom: 10px;
   border-radius: 5px;
-  background: color-mix(in srgb, #2b2733 20%, transparent);
+  background: rgba(43, 39, 51, 0.2);
   overflow: hidden;
 }
 
@@ -989,6 +1004,11 @@ h2[tabindex='-1']:focus {
   );
   box-shadow: 0 9px 12px -5px rgba(0, 0, 0, 0.35);
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .medals > li:nth-child(3n) .medal::before {
+    background: linear-gradient(rgba(255, 255, 255, 0.54) 0 30%, rgba(43, 39, 51, 0.28) 30%), var(--echo-teal);
+  }
+}
 
 .medal-pic {
   position: relative;
@@ -1012,9 +1032,19 @@ h2[tabindex='-1']:focus {
   -webkit-mask: var(--fill-shelf) center / 100% 100% no-repeat;
   mask: var(--fill-shelf) center / 100% 100% no-repeat;
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .medal-pic i {
+    background: radial-gradient(110% 100% at 30% 10%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 75%), var(--medal);
+  }
+}
 
 /* Заготовка: форма и рельеф видны, цвета ещё нет */
 .medal-pic.is-locked i { background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .medal-pic.is-locked i {
+    background: linear-gradient(rgba(var(--ink-rgb), 0.09), rgba(var(--ink-rgb), 0.09)), var(--bg);
+  }
+}
 .medal-pic.is-locked img {
   filter: grayscale(1) contrast(0.42);
   opacity: 0.42;
@@ -1093,8 +1123,19 @@ h2[tabindex='-1']:focus {
     color-mix(in srgb, var(--tone) 84%, #2b2733)
   );
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .coin__edge {
+    --tone: rgb(calc(168 + 87 * var(--lum)), calc(105 + 105 * var(--lum)), calc(12 + 75 * var(--lum)));
+    background: linear-gradient(rgba(43, 39, 51, 0.16), rgba(43, 39, 51, 0) 32% 62%, rgba(43, 39, 51, 0.16)), var(--tone);
+  }
+}
 
 .coin.is-rare .coin__edge { --tone: color-mix(in srgb, #6d6480 var(--light), #29242f); }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .coin.is-rare .coin__edge {
+    --tone: rgb(calc(41 + 68 * var(--lum)), calc(36 + 64 * var(--lum)), calc(47 + 81 * var(--lum)));
+  }
+}
 
 .coin__face {
   transform: translateZ(0.056em);
@@ -1108,6 +1149,11 @@ h2[tabindex='-1']:focus {
   background: radial-gradient(110% 100% at 30% 10%, color-mix(in srgb, var(--medal) 72%, #fff), var(--medal) 75%);
   -webkit-mask: var(--fill) center / 100% 100% no-repeat;
   mask: var(--fill) center / 100% 100% no-repeat;
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .coin__enamel {
+    background: radial-gradient(110% 100% at 30% 10%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 75%), var(--medal);
+  }
 }
 
 .coin__glint {
@@ -1197,6 +1243,7 @@ h2[tabindex='-1']:focus {
 
 /* Верх окна: сцена в цвете медали */
 .medal-stage {
+  --bit: color-mix(in srgb, var(--medal) 60%, #2b2733);
   position: relative;
   height: 226px;
   margin: -26px -22px 18px;
@@ -1208,6 +1255,12 @@ h2[tabindex='-1']:focus {
     color-mix(in srgb, var(--medal) 8%, #fffaf0),
     color-mix(in srgb, var(--medal) 40%, #fffaf0) 85%
   );
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .medal-stage {
+    background: radial-gradient(110% 100% at 30% 0, rgba(255, 250, 240, 0.92), rgba(255, 250, 240, 0.6) 85%), var(--medal);
+    --bit: var(--medal);
+  }
 }
 
 /* Вручение: медаль поднимается снизу, поворачивается и садится на место.
@@ -2241,6 +2294,11 @@ h2[tabindex='-1']:focus {
   color: var(--echo-navy);
   background: color-mix(in srgb, var(--echo-teal) 16%, transparent);
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .tabbar__item.is-active {
+    background: rgba(var(--teal-rgb), 0.16);
+  }
+}
 
 /* Текст только для скринридера */
 .sr-only {
@@ -2278,6 +2336,11 @@ h2[tabindex='-1']:focus {
     color-mix(in srgb, var(--echo-teal) 28%, transparent),
     transparent 75%
   );
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .app::before {
+    background: radial-gradient(70% 100% at 50% 0%, rgba(var(--teal-rgb), 0.28), rgba(var(--teal-rgb), 0) 75%);
+  }
 }
 
 .app__body {
@@ -2351,6 +2414,11 @@ h2[tabindex='-1']:focus {
     0 0 0 4px color-mix(in srgb, var(--ink) 20%, transparent),
     0 6px 18px rgba(0, 0, 0, 0.28);
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .color-dot.is-active {
+    box-shadow: 0 0 0 4px rgba(var(--ink-rgb), 0.2), 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+}
 
 .color-dot--day {
   box-shadow:
@@ -2364,6 +2432,11 @@ h2[tabindex='-1']:focus {
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent),
     0 2px 6px rgba(0, 0, 0, 0.18);
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .theme-swatch__dot {
+    box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), 0.22), 0 2px 6px rgba(0, 0, 0, 0.18);
+  }
 }
 
 .theme-swatch.is-active .theme-swatch__dot {
@@ -2491,6 +2564,11 @@ h2[tabindex='-1']:focus {
     var(--echo-teal) 70%
   );
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .play-hero {
+    background: radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%), var(--echo-teal);
+  }
+}
 
 .play-hero .thing {
   position: absolute;
@@ -2565,6 +2643,11 @@ h2[tabindex='-1']:focus {
   color: var(--echo-teal-text);
   background: color-mix(in srgb, var(--echo-teal) 24%, transparent);
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .chip--accent {
+    background: rgba(var(--teal-rgb), 0.24);
+  }
+}
 
 .home2__trust {
   margin: 4px 0 0;
@@ -2629,6 +2712,11 @@ h2[tabindex='-1']:focus {
     var(--tile) 75%
   );
   transition: transform 0.16s ease;
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .tile {
+    background: radial-gradient(110% 100% at 30% 0, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 75%), var(--tile);
+  }
 }
 
 .tile .thing {
@@ -2746,9 +2834,19 @@ h2[tabindex='-1']:focus {
   background: color-mix(in srgb, var(--ink) 16%, transparent);
   transition: background 0.2s ease;
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .game__dots i {
+    background: rgba(var(--ink-rgb), 0.16);
+  }
+}
 
 .game__dots i.is-now {
   background: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .game__dots i.is-now {
+    background: rgba(var(--ink-rgb), 0.46);
+  }
 }
 
 .game__dots i.is-ok {
@@ -2776,6 +2874,11 @@ h2[tabindex='-1']:focus {
   font-weight: 700;
   color: var(--echo-teal-text);
   background: color-mix(in srgb, var(--echo-teal) 22%, transparent);
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .game__challenge {
+    background: rgba(var(--teal-rgb), 0.22);
+  }
 }
 
 .game__skip {
@@ -2807,6 +2910,12 @@ h2[tabindex='-1']:focus {
   border-radius: 999px;
   background: color-mix(in srgb, var(--echo-teal) 24%, transparent);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--echo-teal) 55%, transparent);
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .game__skip:not(:disabled) {
+    background: rgba(var(--teal-rgb), 0.24);
+    box-shadow: inset 0 0 0 1.5px rgba(var(--teal-rgb), 0.55);
+  }
 }
 
 /* «Развод или нет?» */
@@ -3066,10 +3175,20 @@ h2[tabindex='-1']:focus {
   border-color: var(--echo-teal);
   background: color-mix(in srgb, var(--echo-teal) 22%, var(--surface));
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .slang-opt.is-right {
+    background: linear-gradient(rgba(var(--teal-rgb), 0.22), rgba(var(--teal-rgb), 0.22)), var(--surface);
+  }
+}
 
 .slang-opt.is-wrong {
   border-color: #d6363c;
   background: color-mix(in srgb, #d6363c 18%, var(--surface));
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .slang-opt.is-wrong {
+    background: linear-gradient(rgba(214, 54, 60, 0.18), rgba(214, 54, 60, 0.18)), var(--surface);
+  }
 }
 
 /* Переключатель в настройках */
@@ -3082,6 +3201,11 @@ h2[tabindex='-1']:focus {
   /* Выключенный переключатель должен быть виден на фоне (не слабее 3:1) */
   background: color-mix(in srgb, var(--ink) 55%, transparent);
   transition: background 0.2s ease;
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .toggle {
+    background: rgba(var(--ink-rgb), 0.55);
+  }
 }
 
 /* Видимая часть небольшая, а нажимать надо уверенно: зону касания расширяем до 44 px */
@@ -3139,6 +3263,11 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
   font-weight: 700;
   color: var(--echo-teal-text);
   background: color-mix(in srgb, var(--echo-teal) 16%, transparent);
+}
+@supports not (color: color-mix(in srgb, red, red)) {
+  .checker__paste {
+    background: rgba(var(--teal-rgb), 0.16);
+  }
 }
 
 .example-chips {
@@ -3219,6 +3348,11 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   font-size: 14.5px;
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .prof__row {
+    border-bottom: 1px solid rgba(var(--ink-rgb), 0.1);
+  }
+}
 
 .prof__row dt {
   color: var(--ink-muted);
@@ -3297,6 +3431,7 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
 .feedback__frame {
   display: block;
   width: 100%;
+  height: calc(100vh - 210px);
   height: calc(100dvh - 210px);
   min-height: 420px;
   box-sizing: border-box;

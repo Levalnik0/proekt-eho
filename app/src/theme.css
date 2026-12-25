@@ -325,6 +325,11 @@ button {
   transform: scale(0);
   will-change: transform;
 }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .theme-halo {
+    background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.6) 72%, rgba(var(--teal-rgb), 0.22) 85%, rgba(var(--teal-rgb), 0) 100%);
+  }
+}
 
 .theme-halo[data-theme='day'] {
   --echo-teal: #45a9a8;
@@ -432,4 +437,17 @@ textarea {
     color 0.3s ease,
     border-color 0.3s ease,
     box-shadow 0.3s ease;
+}
+
+/* Старые браузеры (Chrome до 111, последний на Windows 7 и 8) не знают
+   color-mix(). Рядом с каждым таким правилом лежит запасное с тем же цветом,
+   а здесь те же --echo-teal и --ink числами. Меняешь цвет темы - поменяй и тут. */
+@supports not (color: color-mix(in srgb, red, red)) {
+  :root, [data-theme='day'] { --teal-rgb: 69, 169, 168; --ink-rgb: 35, 42, 50; }
+  [data-theme='ocean'] { --teal-rgb: 63, 208, 204; --ink-rgb: 242, 248, 248; }
+  [data-theme='coral'] { --teal-rgb: 255, 122, 69; --ink-rgb: 248, 243, 242; }
+  [data-theme='pink'] { --teal-rgb: 255, 93, 143; --ink-rgb: 248, 242, 244; }
+  [data-theme='violet'] { --teal-rgb: 155, 124, 255; --ink-rgb: 243, 242, 248; }
+  [data-theme='night'] { --teal-rgb: 255, 179, 92; --ink-rgb: 243, 242, 248; }
+  [data-theme='neon'] { --teal-rgb: 56, 232, 216; --ink-rgb: 241, 238, 252; }
 }

@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   // Дата сборки показывается в настройках
   define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
+  // В школах много старых компьютеров: Chrome 109 - последний для Windows 7 и 8
+  build: { target: ['chrome87', 'safari14', 'firefox91'] },
   plugins: [
     react(),
     VitePWA({
