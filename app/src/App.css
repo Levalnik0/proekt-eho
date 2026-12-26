@@ -688,6 +688,7 @@ h2[tabindex='-1']:focus {
 
 /* Телефон доверия: ссылка, чтобы позвонить одним нажатием */
 .crisis__call {
+  min-width: 44px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -3530,4 +3531,12 @@ html[data-theme='day'] .toggle[aria-checked='true'] {
   .rest-note {
     animation: none;
   }
+}
+
+/* Узкий телефон: имя собеседника помещается целиком */
+@media (max-width: 359px) {
+  .quest__bar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  .quest__name { font-size: 14px; }
+  .quest__who { gap: 6px; padding: 2px 0; }
+  .quest__more { display: none; }
 }

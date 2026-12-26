@@ -31,8 +31,11 @@ ALL_FORMS.sort((a, b) => b.length - a.length);
 const NOT_WORD_CHAR = 'А-Яа-яЁёA-Za-z0-9_';
 const escapeForm = (f: string) =>
   f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+// Проверку «назад» (?<!…) не используем: Safari до iOS 16.4 её не понимает,
+// и всё приложение на таком айфоне не открывалось. Символ перед словом
+// берём в первую группу, само слово во вторую.
 const WORD = new RegExp(
-  `(?<![${NOT_WORD_CHAR}])(?:${ALL_FORMS.map(escapeForm).join('|')})(?![${NOT_WORD_CHAR}])`,
+  `(^|[^${NOT_WORD_CHAR}])(${ALL_FORMS.map(escapeForm).join('|')})(?![${NOT_WORD_CHAR}])`,
   'gi',
 );
 
@@ -60,13 +63,14 @@ export function Glossed({ text }: { text: string }) {
     let match: RegExpExecArray | null;
     WORD.lastIndex = 0;
     while ((match = WORD.exec(text))) {
-      const term = BY_FORM.get(match[0].toLowerCase().replace(/\s+/g, ' '));
+      const word = match[2];
+      const at = match.index + match[1].length;
+      const term = BY_FORM.get(word.toLowerCase().replace(/\s+/g, ' '));
       if (!term) continue;
-      if (match.index > last) out.push(text.slice(last, match.index));
-      const word = match[0];
+      if (at > last) out.push(text.slice(last, at));
       out.push(
         <button
-          key={`${match.index}-${word}`}
+          key={`${at}-${word}`}
           className="gloss"
           onClick={() => reveal(term)}
           aria-label={`Что значит «${word}»`}
@@ -74,7 +78,7 @@ export function Glossed({ text }: { text: string }) {
           {word}
         </button>,
       );
-      last = match.index + word.length;
+      last = at + word.length;
     }
     if (last < text.length) out.push(text.slice(last));
     return out;
