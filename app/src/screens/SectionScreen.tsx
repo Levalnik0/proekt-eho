@@ -31,7 +31,13 @@ export function SectionScreen({
   // Сколько клеток займёт сетка на компьютере: широкие карточки считаются за две.
   // По этому числу берём 3 или 4 колонки, чтобы последний ряд не был с дыркой
   const cells = activities.length + (activities.length % 2 === 0 ? 2 : 1);
-  const grid = { '--cols': cells % 3 === 0 ? 3 : 4 } as CSSProperties;
+  // На большом окне сетка заполняет всю высоту: рядов должно быть хотя бы два
+  const wide = cells <= 4 ? 2 : cells % 4 === 0 ? 4 : 3;
+  const grid = {
+    '--cols': cells % 3 === 0 ? 3 : 4,
+    '--cols-xl': wide,
+    '--rows-xl': Math.ceil(cells / wide),
+  } as CSSProperties;
 
   /** Пройденное помечаем галочкой: видно, что осталось */
   const isDone = (route: string) => {

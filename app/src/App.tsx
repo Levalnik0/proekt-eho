@@ -36,6 +36,7 @@ import { themeChosen } from './theme/useTheme';
 import { useHashRoute } from './useHashRoute';
 import { FeedbackScreen } from './screens/FeedbackScreen';
 import './wide.css';
+import './fill.css';
 
 /** Библиотеки сценариев: чтобы добавить историю, достаточно положить JSON и вписать сюда */
 const QUESTS: Record<string, Quest> = {
