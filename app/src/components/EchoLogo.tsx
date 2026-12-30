@@ -92,6 +92,39 @@ export function EchoBrand({ className = '' }: { className?: string }) {
   );
 }
 
+/**
+ * Знак для заставки (screens/ColorScreen): взрослый и ребёнок подходят с двух
+ * сторон, наклоняются друг к другу, и между ними появляется общий светлый тон.
+ * Движение целиком в App.css, здесь только слои, чтобы двигать фигуры отдельно.
+ */
+export function EchoHello() {
+  return (
+    <div className="hello" role="img" aria-label="Эхо">
+      <span className="hello__glow" />
+      <svg className="hello__mark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <g transform="translate(-7 -6.43) scale(1.14)">
+          <g className="hello__adult">
+            <g className="hello__lean">
+              <circle cx="34" cy="28" r="13" fill="var(--logo-navy)" />
+              <path d={ADULT} fill="var(--logo-navy)" />
+            </g>
+          </g>
+          <g className="hello__kid">
+            <g className="hello__lean">
+              <circle cx="66" cy="28" r="13" fill="var(--logo-teal)" />
+              <path d={KID} fill="var(--logo-teal)" />
+            </g>
+          </g>
+          <path className="hello__shared" d={SHARED} fill="var(--logo-shared)" />
+        </g>
+      </svg>
+      <span className="hello__word" aria-hidden="true">
+        <i>Э</i><i>Х</i><i>О</i>
+      </span>
+    </div>
+  );
+}
+
 /** Знак в белой «плитке» приложения - как на макете главного экрана. */
 export function EchoAppIcon({ size = 72 }: { size?: number }) {
   return (

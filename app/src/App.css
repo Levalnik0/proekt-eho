@@ -2373,6 +2373,143 @@ h2[tabindex='-1']:focus {
   justify-content: center;
   gap: 30px;
   text-align: center;
+  position: relative;
+  /* Появляется не весь экран, а знак: обычный заход экрана здесь лишний */
+  animation: none;
+}
+
+.color-screen { --hello-size: 2.3; }
+@media (max-width: 379px) { .color-screen { --hello-size: 1.95; } }
+
+/* Ролик заставки лежит светлым листом поверх всего и тает, когда двое встретились:
+   под последним кадром на том же месте уже стоит нарисованный знак */
+.hello-film {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  background: #e6ebed;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0s 0.8s;
+}
+.is-hello.is-wait .hello-film,
+.is-hello.is-film:not(.is-met) .hello-film { opacity: 1; visibility: visible; transition: none; }
+/* Пропустили нажатием: знак уже поднимается, лист уходит быстрее, чтобы фигуры не двоились */
+.color-screen:not(.is-hello):not(.is-met) .hello-film { transition: opacity 0.2s ease, visibility 0s 0.2s; }
+.color-screen:not(.is-hello):not(.is-met) .hello { transition-delay: 0.12s; }
+/* Края кадра растушёваны: сбоку в обёртке, сверху и снизу в самом ролике */
+.hello-film__frame {
+  position: absolute;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+.hello-film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.is-film .hello-film video { opacity: 1; transition: opacity 0.3s ease; }
+
+/* Заставка: двое подходят с двух сторон и встречаются. Всё плавно и по одному
+   разу, без вспышек и расходящихся колец */
+.hello {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.15, 1);
+}
+/* Без перехода: знак сразу стоит посередине, а плавно он только поднимается */
+.is-hello .hello { transform: translateY(var(--drop)) scale(var(--hello-size)); transition: none; }
+
+.hello__mark { width: 88px; height: 88px; overflow: visible; }
+
+.hello__word {
+  display: flex;
+  gap: 0.2em;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.hello__word i { font-style: normal; }
+.is-draw .hello__word i, .is-met .hello__word i { animation: hello-letter 0.7s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
+.is-draw .hello__word i:nth-child(1) { animation-delay: 1.55s; }
+.is-met .hello__word i:nth-child(1) { animation-delay: 0.35s; }
+.is-draw .hello__word i:nth-child(2) { animation-delay: 1.7s; }
+.is-met .hello__word i:nth-child(2) { animation-delay: 0.5s; }
+.is-draw .hello__word i:nth-child(3) { animation-delay: 1.85s; }
+.is-met .hello__word i:nth-child(3) { animation-delay: 0.65s; }
+
+.hello__glow {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--echo-teal) 34%, transparent), transparent);
+}
+.is-draw .hello__glow { animation: hello-glow 1.8s ease-out 0.9s backwards; }
+@supports not (color: color-mix(in srgb, red, red)) {
+  .hello__glow {
+    background: radial-gradient(closest-side, rgba(var(--teal-rgb), 0.34), rgba(var(--teal-rgb), 0));
+  }
+}
+
+.is-draw .hello__adult { animation: hello-adult 1.25s linear backwards; }
+.is-draw .hello__kid { animation: hello-kid 1.25s linear backwards; }
+.hello__lean { transform-origin: 50px 84px; }
+.is-draw .hello__lean { animation: hello-lean 0.8s ease-in-out 1.2s; }
+.hello__adult .hello__lean { --lean: 4deg; }
+.hello__kid .hello__lean { --lean: -4deg; }
+.is-draw .hello__shared { animation: hello-shared 0.7s ease-in-out 1.95s backwards; }
+
+/* Три шага навстречу: на каждом фигура чуть приподнимается */
+@keyframes hello-adult {
+  0% { transform: translate(-96px, 0); opacity: 0; animation-timing-function: ease-in-out; }
+  20% { transform: translate(-76px, -6px); opacity: 1; animation-timing-function: ease-in-out; }
+  38% { transform: translate(-56px, 0); animation-timing-function: ease-in-out; }
+  54% { transform: translate(-37px, -6px); animation-timing-function: ease-in-out; }
+  70% { transform: translate(-19px, 0); animation-timing-function: ease-in-out; }
+  85% { transform: translate(-7px, -4px); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes hello-kid {
+  0% { transform: translate(96px, 0); opacity: 0; animation-timing-function: ease-in-out; }
+  28% { transform: translate(68px, -6px); opacity: 1; animation-timing-function: ease-in-out; }
+  46% { transform: translate(48px, 0); animation-timing-function: ease-in-out; }
+  62% { transform: translate(28px, -6px); animation-timing-function: ease-in-out; }
+  78% { transform: translate(12px, 0); animation-timing-function: ease-in-out; }
+  90% { transform: translate(4px, -4px); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes hello-lean { 50% { transform: rotate(var(--lean)); } }
+@keyframes hello-shared { from { opacity: 0; } }
+@keyframes hello-glow { from { opacity: 0; } }
+@keyframes hello-letter { from { opacity: 0; transform: translateY(12px); } }
+
+/* Выбор цвета ждёт за заставкой: его не видно и случайно не нажать */
+.color-screen > :not(.hello):not(.hello-film) { transition: opacity 0.5s ease 0.7s; }
+.is-hello.color-screen > :not(.hello):not(.hello-film) { opacity: 0; visibility: hidden; }
+.color-screen:not(.is-hello) .color-dot { animation: rise-in 0.5s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
+.color-screen:not(.is-hello) .color-dot:nth-child(1) { animation-delay: 0.70s; }
+.color-screen:not(.is-hello) .color-dot:nth-child(2) { animation-delay: 0.77s; }
+.color-screen:not(.is-hello) .color-dot:nth-child(3) { animation-delay: 0.84s; }
+.color-screen:not(.is-hello) .color-dot:nth-child(4) { animation-delay: 0.91s; }
+.color-screen:not(.is-hello) .color-dot:nth-child(5) { animation-delay: 0.98s; }
+.color-screen:not(.is-hello) .color-dot:nth-child(n + 6) { animation-delay: 1.05s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hello, .hello *, .color-dot { animation: none !important; transition: none !important; }
 }
 
 .color-screen__title {
@@ -2388,6 +2525,8 @@ h2[tabindex='-1']:focus {
   grid-template-columns: repeat(3, 76px);
   gap: 20px;
 }
+
+.color-screen .btn--wide { min-height: 56px; font-size: 18px; }
 
 .color-dot {
   width: 76px;

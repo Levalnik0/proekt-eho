@@ -66,10 +66,13 @@ const TEEN_ROUTES = ['games', 'stories', 'tests'];
 /** Экраны с таб-баром, которые не разделы и не вкладки из списка TABS */
 const OTHER = ['profile', 'settings', 'club', 'check-message', 'crisis-protocol', 'feedback'];
 
+/** Адрес /?intro показывает заставку и выбор цвета ещё раз, например на встрече */
+const SHOW_HELLO = new URLSearchParams(window.location.search).has('intro');
+
 export default function App() {
   const { route, go, back } = useHashRoute();
   const { progress, award, setRole } = useProgress();
-  const [colorDone, setColorDone] = useState(themeChosen);
+  const [colorDone, setColorDone] = useState(() => themeChosen() && !SHOW_HELLO);
 
   // Ссылка может нести параметры: #/game/swipe?beat=8 («Друг набрал 8»)
   const [path, query = ''] = route.split('?');
@@ -164,7 +167,7 @@ export default function App() {
   // иначе на широком экране карточки растягиваются во всю страницу
   if (!colorDone) {
     return (
-      <div className="app">
+      <div className="app is-desk">
         <main className="app__body">
           <ColorScreen onDone={() => setColorDone(true)} />
         </main>

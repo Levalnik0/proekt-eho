@@ -63,6 +63,10 @@
     padding: 32px 40px 40px;
   }
 
+  /* ── Первый экран: знак и цвета на всё окно ── */
+  .is-desk .color-screen { --hello-size: 2.9; max-width: 640px; gap: 34px; }
+  .is-desk .color-screen .btn--wide { max-width: 380px; }
+
   /* ── Главная ── */
   .is-desk .home2 {
     display: grid;
