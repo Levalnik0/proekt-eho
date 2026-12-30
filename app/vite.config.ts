@@ -36,7 +36,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,mp4}'],
         // «Лаборатория» — отдельная страница. Если открыть её по прямой ссылке,
         // воркер не должен подменять её главной страницей приложения.
         navigateFallbackDenylist: [/\/lab\//],

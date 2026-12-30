@@ -2512,6 +2512,22 @@ h2[tabindex='-1']:focus {
   .hello, .hello *, .color-dot { animation: none !important; transition: none !important; }
 }
 
+/* Заставка при каждом открытии: лист лежит поверх приложения и плавно тает.
+   Пока идёт ролик, нарисованный знак под ним спрятан, иначе он виден раньше встречи */
+.hello-over {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bg);
+  transition: opacity 0.5s ease;
+}
+.hello-over.is-leaving { opacity: 0; }
+.is-again .hello { transform: translateY(var(--drop)) scale(var(--hello-size)); transition: none; }
+.is-again:not(.is-met):not(.is-draw) .hello { opacity: 0; }
+.is-again.is-wait .hello-film,
+.is-again.is-film:not(.is-met) .hello-film { opacity: 1; visibility: visible; transition: none; animation: hello-sheet 0.4s ease backwards; }
+@keyframes hello-sheet { from { opacity: 0; } }
+
 .color-screen__title {
   margin: 0;
   font-size: 38px;

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import film from '../assets/hello.mp4';
 import { EchoHello } from '../components/EchoLogo';
 import { buzz, centerOf } from '../fx';
@@ -30,12 +30,14 @@ function paper(el: HTMLVideoElement) {
     return undefined;
   }
 }
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Человек попросил телефон поменьше двигать картинки: заставку не показываем */
+export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Первый экран при запуске. Начинается с заставки: двое встречаются посреди
  * экрана, потом знак поднимается на своё место, и под ним открывается выбор.
- * Заставку видят один раз, при первом входе; нажатие её пропускает.
+ * Заставка идёт при каждом открытии (дальше, без выбора цвета, см. Splash);
+ * нажатие её пропускает.
  * Обычно заставка - короткий ролик без звука; если он не загрузился или телефон
  * не даёт его запустить, те же двое встречаются нарисованными (App.css). Раньше здесь был выбор «подросток или взрослый»,
  * но он ни на что не влиял: оба видели одно и то же. Теперь здесь выбор,
@@ -43,7 +45,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
  * приложение. Слов почти нет нарочно: это первое касание, оно должно быть
  * игрой, а не анкетой.
  */
-export function ColorScreen({ onDone }: { onDone: () => void }) {
+export function ColorScreen({ onDone, again = false }: { onDone: () => void; again?: boolean }) {
   const { theme, setTheme } = useTheme();
   const [hello, setHello] = useState(() => !calm());
   const screen = useRef<HTMLDivElement>(null);
@@ -59,7 +61,7 @@ export function ColorScreen({ onDone }: { onDone: () => void }) {
   useLayoutEffect(() => {
     if (!hello) return;
     const measure = () => {
-      const app = document.querySelector('.app')?.getBoundingClientRect();
+      const app = screen.current?.closest('.app')?.getBoundingClientRect();
       const el = screen.current?.querySelector<HTMLElement>('.hello');
       const box = screen.current?.getBoundingClientRect();
       // offsetTop не зависит от самого сдвига, поэтому мерить можно и на ходу
@@ -146,6 +148,11 @@ export function ColorScreen({ onDone }: { onDone: () => void }) {
     };
   }, [hello, way, met]);
 
+  // Цвет уже выбран: после встречи сразу открываем приложение
+  useEffect(() => {
+    if (again && !hello) onDone();
+  }, [again, hello, onDone]);
+
   const pick = (id: ThemeId, el: HTMLElement) => {
     const origin = centerOf(el);
     buzz('select');
@@ -156,7 +163,7 @@ export function ColorScreen({ onDone }: { onDone: () => void }) {
   return (
     <div
       ref={screen}
-      className={`screen color-screen is-${way}${met ? ' is-met' : ''}${hello ? ' is-hello' : ''}`}
+      className={`screen color-screen is-${way}${met ? ' is-met' : ''}${hello ? ' is-hello' : ''}${again ? ' is-again' : ''}`}
       style={{ '--drop': `${drop}px` } as CSSProperties}
     >
       <EchoHello />
@@ -167,6 +174,8 @@ export function ColorScreen({ onDone }: { onDone: () => void }) {
           </div>
         </div>
       )}
+      {!again && (
+        <>
       <h1 className="color-screen__title">Твой цвет?</h1>
 
       <div className="color-grid" role="radiogroup" aria-label="Цвет приложения">
@@ -193,6 +202,38 @@ export function ColorScreen({ onDone }: { onDone: () => void }) {
       >
         Поехали
       </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Столько лист заставки тает над приложением (App.css, .hello-over) */
+const LEAVE_MS = 500;
+
+/**
+ * Та же заставка для тех, кто уже выбрал цвет: лежит поверх приложения при
+ * каждом открытии и тает, когда двое встретились. onLeave - лист начал таять.
+ */
+export function Splash({ onLeave, onDone }: { onLeave: () => void; onDone: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  const leave = useCallback(() => {
+    setLeaving(true);
+    onLeave();
+  }, [onLeave]);
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(onDone, LEAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [leaving, onDone]);
+
+  return (
+    <div className={`hello-over${leaving ? ' is-leaving' : ''}`}>
+      <div className="app is-desk">
+        <div className="app__body">
+          <ColorScreen again onDone={leave} />
+        </div>
+      </div>
     </div>
   );
 }

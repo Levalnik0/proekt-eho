@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import { TabBar } from './components/TabBar';
 import { HomeScreen } from './screens/HomeScreen';
@@ -7,7 +7,7 @@ import { SectionScreen } from './screens/SectionScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ClubScreen } from './screens/ClubScreen';
 import { CrisisScreen } from './screens/CrisisScreen';
-import { ColorScreen } from './screens/ColorScreen';
+import { calm, ColorScreen, Splash } from './screens/ColorScreen';
 import { CheckerScreen } from './checker/CheckerScreen';
 import { QuestScreen } from './quest/QuestScreen';
 import { MirrorScreen } from './mirror/MirrorScreen';
@@ -34,6 +34,7 @@ import { useProgress } from './progress/useProgress';
 import { SECTION_BY_ID, TABS, type Section, type Tab } from './routes';
 import { themeChosen } from './theme/useTheme';
 import { useHashRoute } from './useHashRoute';
+import { JUST_UPDATED } from './justUpdated';
 import { FeedbackScreen } from './screens/FeedbackScreen';
 import './wide.css';
 import './fill.css';
@@ -70,7 +71,22 @@ const OTHER = ['profile', 'settings', 'club', 'check-message', 'crisis-protocol'
 /** Адрес /?intro показывает заставку и выбор цвета ещё раз, например на встрече */
 const SHOW_HELLO = new URLSearchParams(window.location.search).has('intro');
 
+/** Заставка при каждом открытии. Приложение тем временем уже стоит под ней,
+    но истории и игры по прямой ссылке ждут, чтобы время не шло без человека */
 export default function App() {
+  const [splash, setSplash] = useState(() => themeChosen() && !SHOW_HELLO && !JUST_UPDATED && !calm());
+  const [ready, setReady] = useState(() => !splash || !/^#\/[^/?]+\//.test(window.location.hash));
+  const leave = useCallback(() => setReady(true), []);
+  const done = useCallback(() => setSplash(false), []);
+  return (
+    <>
+      {ready && <Main />}
+      {splash && <Splash onLeave={leave} onDone={done} />}
+    </>
+  );
+}
+
+function Main() {
   const { route, go, back } = useHashRoute();
   const { progress, award, setRole } = useProgress();
   const [colorDone, setColorDone] = useState(() => themeChosen() && !SHOW_HELLO);
