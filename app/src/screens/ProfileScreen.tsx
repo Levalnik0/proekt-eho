@@ -30,7 +30,7 @@ export function ProfileScreen() {
   const detail = open ? BADGE_BY_ID[open] : null;
 
   return (
-    <div className="screen">
+    <div className="screen screen--medals">
       <header className="medal-hero">
         <div className="medal-hero__text">
           <h1>Медали</h1>

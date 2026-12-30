@@ -1,10 +1,15 @@
-import { EchoMark } from './EchoLogo';
+import { EchoBrand, EchoMark } from './EchoLogo';
 import { IconCompass, IconGear, IconMedal } from './icons';
 import { TAB_LABEL, TABS, type Tab } from '../routes';
 
 export function TabBar({ active, onSelect }: { active: Tab; onSelect: (t: Tab) => void }) {
   return (
     <nav className="tabbar" aria-label="Основная навигация">
+      {/* Виден только на компьютере, где меню стоит слева (wide.css) */}
+      <div className="tabbar__brand">
+        <EchoBrand className="home2__brand" />
+        <span className="home2__age">12+</span>
+      </div>
       {TABS.map((tab) => {
         const isActive = tab === active;
         return (

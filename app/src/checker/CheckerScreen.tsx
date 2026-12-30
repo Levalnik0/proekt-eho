@@ -46,7 +46,7 @@ export function CheckerScreen({ onExit }: { onExit: () => void }) {
   };
 
   return (
-    <div className="screen">
+    <div className="screen screen--read">
       <div className="topbar">
         <button className="topbar__back" onClick={onExit} aria-label="Назад">
           <IconBack size={22} />
@@ -82,7 +82,7 @@ export function CheckerScreen({ onExit }: { onExit: () => void }) {
             Проверить
           </button>
 
-          <div className="checker__privacy">Текст не уходит с телефона</div>
+          <div className="checker__privacy">Текст никуда не отправляется</div>
 
           <div className="checker__samples-title">Примеры</div>
           <div className="example-chips">

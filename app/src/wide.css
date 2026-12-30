@@ -1,0 +1,202 @@
+/* ═══ Компьютер ═════════════════════════════════════════════════════════
+   Всё здесь включается только от 960 px, телефонный вид не меняется.
+   is-desk  - обычные экраны: меню слева, содержимое на всё окно.
+   is-focus - тесты и квесты: окошко пошире телефона, строки не растягиваются.
+   Чаты и игры остаются в окне телефона: они так и задуманы. */
+
+.tabbar__brand { display: none; }
+
+@media (min-width: 960px) {
+  /* ── Каркас ── */
+  .app.is-desk {
+    position: fixed;
+    inset: 0;
+    flex-direction: row;
+    width: auto;
+    max-width: none;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app.is-focus {
+    width: 600px;
+    max-width: none;
+  }
+
+  .is-desk .tabbar {
+    order: -1;
+    position: relative;
+    z-index: 2;
+    flex: 0 0 216px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 14px;
+    overflow-y: auto;
+  }
+
+  .tabbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px 12px;
+    color: var(--ink);
+  }
+  .tabbar__brand .home2__brand { font-size: 17px; }
+
+  .is-desk .tabbar__item {
+    flex: 0 0 52px;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 14px;
+  }
+  /* Значки разной ширины: место у всех одно, чтобы слова стояли ровно */
+  .is-desk .tabbar__item svg { flex: 0 0 28px; }
+  .is-desk .tabbar__label { font-size: 16px; }
+
+  .is-desk .screen {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 40px 40px;
+  }
+
+  /* ── Главная ── */
+  .is-desk .home2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .is-desk .home2__top {
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-content: flex-end;
+    margin: 20px 20px 0;
+    /* Полоса лежит поверх поля: нажимается только кнопка цвета */
+    pointer-events: none;
+  }
+  .is-desk .home2__top .palette-btn { pointer-events: auto; }
+  .is-desk .home2__top .home2__brand,
+  .is-desk .home2__top .home2__age { display: none; }
+
+  .is-desk .play-hero {
+    grid-area: 1 / 1;
+    width: auto;
+    min-height: 336px;
+    margin: 0;
+    padding: 28px 48px;
+    justify-content: center;
+    border-radius: 32px;
+  }
+  .is-desk .play-hero .thing {
+    top: 0;
+    right: 9%;
+    width: 336px;
+    /* Справа от письма теперь тоже поле, поэтому тень растворяется с обеих сторон */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 84%, transparent 99%), linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 84%, transparent 99%), linear-gradient(#000 88%, transparent);
+  }
+  .is-desk .play-hero__lead { max-width: 210px; font-size: 17px; }
+  .is-desk .play-hero__title { max-width: none; margin: 12px 0 20px; font-size: 38px; }
+  .is-desk .play-hero__go { padding: 14px 34px; font-size: 20px; }
+  .is-desk .play-hero__info { margin-top: 14px; font-size: 15px; }
+
+  .is-desk .home2 > .tiles,
+  .is-desk .home2 > .home2__trust { grid-column: 1 / -1; }
+
+  /* ── Плитки ── */
+  .is-desk .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .is-desk .tile { justify-content: flex-end; padding: 0 18px 17px; }
+  /* На главной у подписей разное число строк, а названия должны стоять на одной линии */
+  .is-desk .home2 .tile { justify-content: flex-start; }
+  .is-desk .tile .thing { width: 136px; }
+  .is-desk .tile__label { font-size: 17px; }
+  .is-desk .tile__sub { font-size: 14px; }
+
+  /* В разделе широкая карточка занимает две клетки, а не целый ряд */
+  .is-desk .screen--section { max-width: 960px; }
+  .is-desk .tiles--section { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+  .is-desk .tiles > .is-wide { grid-column: span 2; }
+  .is-desk .tiles > .is-wide .tile { min-height: 190px; padding: 22px; }
+  .is-desk .tiles > .is-wide .tile__label { font-size: 24px; }
+  .is-desk .tiles > .is-wide .thing { width: 200px; }
+
+  /* ── Заголовок экрана ── */
+  .is-desk .topbar { gap: 16px; margin: 0 0 24px; }
+  .is-desk .topbar--plain { justify-content: flex-start; }
+  .is-desk .topbar__title {
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .is-desk .topbar__spacer { display: none; }
+
+  /* ── Экраны для чтения: строка не длиннее, чем удобно глазу ── */
+  .is-desk .screen--read { max-width: 800px; }
+  .is-desk .section-lead,
+  .is-desk .section-title,
+  .is-desk .checker__privacy,
+  .is-desk .checker__samples-title { text-align: left; }
+
+  /* ── Настройки: две колонки ── */
+  .is-desk .screen--panels { columns: 2; column-gap: 24px; }
+  .is-desk .screen--panels > .topbar { column-span: all; }
+  .is-desk .screen--panels > .panel { break-inside: avoid; }
+
+  /* ── Медали: поле слева стоит на месте, полки справа ── */
+  .is-desk .screen--medals {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+  }
+  .is-desk .medal-hero {
+    position: sticky;
+    top: 32px;
+    flex-direction: column-reverse;
+    margin: 0;
+    padding: 28px;
+    border-radius: 32px;
+  }
+  .is-desk .medal-hero__text { flex: none; width: 100%; }
+  .is-desk .medal-hero .coin { --coin: 220px; }
+  .is-desk .medals { gap: 28px 0; }
+  .is-desk .medal__title { font-size: 15px; }
+
+  /* ── Клуб: цвет на всё окно, содержимое по центру. Ведущий может
+     вывести этот экран на проектор ── */
+  .is-desk .pod__head,
+  .is-desk .pod__stage { width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; }
+  .is-desk .is-lobby .pod__head,
+  .is-desk .is-lobby .pod__stage { max-width: 900px; }
+  /* Карточка выше, чтобы предмет стоял под словами, а не поверх них */
+  .is-desk .is-lobby .bands button { min-height: 236px; }
+  .is-desk .is-lobby .bands:not(.is-two) button { display: block; padding-bottom: 110px; }
+  .is-desk .is-lobby .bands:not(.is-two) em { max-width: none; }
+  .is-desk .is-lobby .bands { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  /* Кнопка сразу под содержимым, а не у нижнего края большого окна */
+  .is-desk .pod__stage.is-bare { flex: 0 0 auto; }
+  .is-desk .pod__bar { padding: 20px 24px 0; }
+  .is-desk .pod-rules > * { width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+  /* ── Окошки поверх экрана: по центру, а не снизу ── */
+  .sheet { align-items: center; }
+  .sheet__card { max-height: 84%; padding-bottom: 24px; border-radius: 28px; }
+}
+
+/* На просторном окне все шесть разделов стоят в один ряд и главная видна целиком */
+@media (min-width: 1240px) {
+  .is-desk .home2 > .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .is-desk .home2 > .tiles .tile { padding: 0 14px 15px; }
+  .is-desk .home2 > .tiles .tile .thing { width: 124px; }
+  .is-desk .home2 > .tiles .tile__label { font-size: 15.5px; }
+  .is-desk .home2 > .tiles .tile__sub { font-size: 13px; }
+}

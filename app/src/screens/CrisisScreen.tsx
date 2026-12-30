@@ -66,7 +66,7 @@ const CONTACTS = [
 
 export function CrisisScreen({ onBack }: { onBack: () => void }) {
   return (
-    <div className="screen">
+    <div className="screen screen--read">
       <div className="topbar">
         <button className="topbar__back" onClick={onBack} aria-label="Назад">
           <IconBack size={22} />

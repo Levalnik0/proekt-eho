@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { labUnlocked } from '../games/lab';
 import { labGameOfDay, labRank } from '../games/labRank';
 import { IconBack } from '../components/icons';
@@ -26,6 +27,11 @@ export function SectionScreen({
   // Звание и игра дня есть только у раздела «Игры», и только когда игры открыты
   const rank = section.id === 'games' && labUnlocked() ? labRank() : null;
   const today = rank ? labGameOfDay() : null;
+
+  // Сколько клеток займёт сетка на компьютере: широкие карточки считаются за две.
+  // По этому числу берём 3 или 4 колонки, чтобы последний ряд не был с дыркой
+  const cells = activities.length + (activities.length % 2 === 0 ? 2 : 1);
+  const grid = { '--cols': cells % 3 === 0 ? 3 : 4 } as CSSProperties;
 
   /** Пройденное помечаем галочкой: видно, что осталось */
   const isDone = (route: string) => {
@@ -58,7 +64,7 @@ export function SectionScreen({
         </div>
       )}
 
-      <ul className="tiles tiles--section stagger">
+      <ul className="tiles tiles--section stagger" style={grid}>
         {activities.map((a, index) => {
           // Первая карточка во всю ширину, а если остаётся одна лишняя,
           // то и последняя: сетка не выглядит одинаковой и без дырок

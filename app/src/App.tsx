@@ -35,6 +35,7 @@ import { SECTION_BY_ID, TABS, type Section, type Tab } from './routes';
 import { themeChosen } from './theme/useTheme';
 import { useHashRoute } from './useHashRoute';
 import { FeedbackScreen } from './screens/FeedbackScreen';
+import './wide.css';
 
 /** Библиотеки сценариев: чтобы добавить историю, достаточно положить JSON и вписать сюда */
 const QUESTS: Record<string, Quest> = {
@@ -213,7 +214,7 @@ export default function App() {
   const fullscreen = mirror ?? test ?? coop;
   if (fullscreen) {
     return (
-      <div className="app">
+      <div className="app is-focus">
         <main className="app__body">
           {mirror && <MirrorScreen key={mirror.id} mirror={mirror} onExit={back} />}
           {test && (
@@ -231,7 +232,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app is-desk">
       <main className="app__body">
         {path === 'profile' && <ProfileScreen />}
         {path === 'settings' && <SettingsScreen />}

@@ -25,7 +25,7 @@ export function SettingsScreen() {
   const [note, setNote] = useState('');
 
   return (
-    <div className="screen">
+    <div className="screen screen--panels">
       <div className="topbar topbar--plain">
         <h1 className="topbar__title">Настройки</h1>
       </div>
@@ -71,7 +71,7 @@ export function SettingsScreen() {
               }}
             />
           ) : (
-            <b>нет на этом телефоне</b>
+            <b>нет на этом устройстве</b>
           )}
         </div>
         <div className="panel__row">
@@ -121,7 +121,7 @@ export function SettingsScreen() {
           <span>Код прогресса</span>
         </div>
         <p className="code-hint">
-          Чтобы не потерять медали и рекорды или перенести их на другой телефон, получи код и сохрани его в заметках.
+          Чтобы не потерять медали и рекорды или перенести их на другое устройство, получи код и сохрани его в заметках.
           Никому его не давай.
         </p>
         <div className="code-actions">
@@ -177,7 +177,7 @@ export function SettingsScreen() {
           </button>
         </div>
         {note && <p className="code-note" role="status">{note}</p>}
-        <p className="code-hint code-hint--small">Восстановление заменит прогресс на этом телефоне прогрессом из кода.</p>
+        <p className="code-hint code-hint--small">Восстановление заменит прогресс на этом устройстве прогрессом из кода.</p>
       </div>
 
       {/* Пригодится, чтобы показать приложение с чистого листа */}
@@ -209,7 +209,7 @@ export function SettingsScreen() {
       )}
 
       <div className="stub-note">
-        Ответы тестов хранятся только в этом телефоне и никуда не отправляются. Мы считаем только анонимную статистику (сколько человек зашло и какие экраны открывали), без имён и личных данных. Если телефоном
+        Ответы тестов хранятся только на этом устройстве и никуда не отправляются. Мы считаем только анонимную статистику (сколько человек зашло и какие экраны открывали), без имён и личных данных. Если устройством
         пользуется кто-то ещё, он может их увидеть: кнопка «Сбросить прогресс» всё удалит.
       </div>
     </div>

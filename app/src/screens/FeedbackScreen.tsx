@@ -28,7 +28,7 @@ export function FeedbackScreen({ onBack }: { onBack: () => void }) {
   }, [ready]);
 
   return (
-    <div className="screen feedback">
+    <div className="screen screen--read feedback">
       <div className="topbar">
         <button className="topbar__back" onClick={onBack} aria-label="Назад">
           <IconBack size={22} />

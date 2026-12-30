@@ -730,9 +730,6 @@ canvas { display: block; width: 100%; height: 100%; }
 .gl-sub { color: var(--muted); font-size: 14.5px; line-height: 1.45; margin: 0 0 14px; }
 .gl-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
 .gl-field input { height: 48px; border-radius: 14px; border: 1.5px solid #4b4370; background: #171329; color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; padding: 0 14px; user-select: text; -webkit-user-select: text; }
-.gl-cols { display: flex; flex-wrap: wrap; gap: 8px; }
-.gl-col { width: 34px; height: 34px; border-radius: 50%; background: var(--c); border: 3px solid transparent; box-shadow: 0 0 0 1.5px rgba(255,255,255,.18); }
-.gl-col.on { border-color: #fff; }
 .gl-lhud { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 .gl-lhud[hidden] { display: none; }
 .gl-lt { position: absolute; left: 10px; right: 10px; top: 10px; pointer-events: auto; background: rgba(12,10,26,.86); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 10px 12px; color: #f1edff; display: flex; flex-direction: column; gap: 6px; }
@@ -747,8 +744,6 @@ canvas { display: block; width: 100%; height: 100%; }
 .gl-b b { font: inherit; }
 /* подпись на круглой кнопке раздевалки: длинная переносится на вторую строку, а не вылезает за круг */
 #gl-lact b { display: block; max-width: 70px; margin: 0 auto; line-height: 1.15; white-space: normal; text-align: center; }
-.gl-col:disabled { opacity: .3; position: relative; }
-.gl-col:disabled::after { content: "\2715"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 900; text-shadow: 0 0 3px #000; }
 .gl-seg { display: flex; gap: 6px; flex-wrap: wrap; }
 .gl-seg button { min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: 12px; background: #1d1833; font-weight: 800; border: 1.5px solid transparent; color: var(--ink); }
 .gl-seg button.on { border-color: #2de2e6; color: #2de2e6; }
@@ -926,14 +921,18 @@ canvas { display: block; width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .gl-flash.on { animation: none; } .gl-crit, .gx-rh i { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .gl-logo, .gl-big.gli h2, .gl-crit { animation: none; } }
 .gl-track .gl-pass { touch-action: none; cursor: grab; }
-.gl-me { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border-radius: 16px; padding: 8px 10px; margin-bottom: 12px; }
-.gl-me canvas { width: 44px; height: 50px; display: block; }
-.gl-me div { flex: 1; min-width: 0; }
-.gl-me b { display: block; font-size: 17px; }
-.gl-me input { width: 100%; height: 40px; border-radius: 12px; border: 1.5px solid #4b4370; background: #171329; color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; padding: 0 10px; margin-bottom: 4px; user-select: text; -webkit-user-select: text; }
-.gl-me small.err { color: #ff8fa8; }
-.gl-me small, .gl-field small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
-.gl-me .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.gl-field small { color: var(--muted); font-size: 12px; line-height: 1.3; display: block; }
+/* Стартовый экран: твой зверёк у шкафчиков, под ним ник и три кнопки */
+.gl-home { width: 100%; max-width: 400px; margin: 0 auto; text-align: center; }
+.gl-home .gl-sub { margin: 8px auto 16px; max-width: 320px; text-wrap: balance; }
+.gl-scene { display: block; width: 100%; height: auto; border-radius: 24px; }
+.gl-nick { position: relative; z-index: 1; display: block; width: 88%; margin: -26px auto 0; }
+.gl-nick input { width: 100%; height: 52px; border-radius: 26px; border: 2px solid #5a4f8a; background: #171329; color: var(--ink); font: inherit; font-size: 18px; font-weight: 800; text-align: center; padding: 0 46px; user-select: text; -webkit-user-select: text; }
+.gl-nick button { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #b9adea; }
+.gl-nick button:active { transform: rotate(60deg); }
+.gl-home small { display: block; margin: 8px 0 18px; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.gl-home small.err { color: #ff8fa8; }
+.gl-ov .btn:not(.btn--main) { background: #2b2350; color: #f1edff; }
 .gl-mp span { line-height: 1.1; max-width: 100%; overflow: hidden; text-align: center; }
 .gl-opt small { font-weight: 600; color: #b8b0d8; font-size: 12.5px; }
 .gl-seg button:disabled { opacity: .3; }
@@ -4752,16 +4751,17 @@ function relayJoin(topic, onMsg, onState) {
 
   const SPEED = 165, GSPEED = 205, HACK_R = 80, HACK_CD = 30, SAB_CD = 35, CRIT_T = 45, USE_R = 72, REP_R = 100, VIS = 260, VIS_DARK = 105, TALK = 20, VOTE = 35, TASKN = 6, INTRO = 3.5, LOCK_N = 2, LOCK_T = 18, LOCK_R = 150, GLV = 5;
   const COLS = [['#ff5a6e', 'Красный'], ['#3fa8ff', 'Синий'], ['#5fd58a', 'Зелёный'], ['#ffd24a', 'Жёлтый'], ['#ff9a3d', 'Оранжевый'], ['#b07be8', 'Фиолетовый'], ['#2de2e6', 'Бирюзовый'], ['#ff8fd0', 'Розовый'], ['#eef0f5', 'Белый'], ['#b08560', 'Коричневый']];
-  const KINDS = ['cat', 'bunny', 'bear', 'fox'], KINDN = ['Котик', 'Зайка', 'Мишка', 'Лис'];
+  const KINDS = ['cat', 'bunny', 'bear', 'fox'];
   // Вещи на голову: берутся из коробки «Находки» в раздевалке
   const HATS = ['none', 'cap', 'crown', 'party', 'bow', 'phones', 'glasses', 'sprout', 'grad'], HATN = ['Без вещи', 'Кепка', 'Корона', 'Праздничный колпак', 'Бантик', 'Наушники', 'Очки', 'Росток', 'Шапочка выпускника'];
   const okHat = (h) => HATS.includes(h) ? h : 'none';
   const hatH = (h) => h === 'party' ? 14 : h === 'grad' || h === 'crown' ? 6 : h === 'sprout' ? 4 : 0; // насколько вещь поднимает ник
   // Ник собирается из готовых слов: настоящее имя и чужие слова в игру не попадают
-  const ADJ = ['Тихий', 'Быстрый', 'Ночной', 'Смелый', 'Хитрый', 'Добрый', 'Сонный', 'Ловкий', 'Звёздный', 'Пиксельный', 'Весёлый', 'Храбрый'];
+  const ADJ = ['Тихий', 'Быстрый', 'Ночной', 'Смелый', 'Хитрый', 'Добрый', 'Сонный', 'Ловкий', 'Звёздный', 'Шустрый', 'Весёлый', 'Храбрый'];
   const NOUN = ['Енот', 'Филин', 'Ёж', 'Барсук', 'Лис', 'Кот', 'Заяц', 'Мишка', 'Бобёр', 'Пингвин', 'Сокол', 'Хомяк'];
   const rnd = (a) => a[Math.random() * a.length | 0];
-  const genNick = () => rnd(ADJ) + ' ' + rnd(NOUN);
+  // Ник не длиннее 12 букв, иначе при следующем входе он обрежется на полуслове
+  const genNick = () => { let n; do n = rnd(ADJ) + ' ' + rnd(NOUN); while (n.length > 12); return n; };
   // Ник вводит сам игрок: 2-12 знаков, без контактов, цифр-номеров и грубых слов
   const fixNick = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 12);
   const okNick = (s) => { s = fixNick(s); return /^[A-Za-zА-Яа-яЁё0-9 _-]{2,12}$/.test(s) && !BADTXT.test(s.toLowerCase().replace(/ё/g, 'е')); };
@@ -7333,16 +7333,47 @@ function relayJoin(topic, onMsg, onState) {
   const saveOpts = () => { try { localStorage.setItem('echo.proto.gl_opts', JSON.stringify(opts)); } catch (e) {} };
   const seg = (attr, vals, cur) => `<div class="gl-seg">${vals.map(([v, n]) => `<button data-${attr}="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   const totals = [5, 6, 7, 8, 9, 10].map((n) => [n, n]);
+  const NICKHINT = 'Настоящее имя, фамилию и школу не пиши';
+  // Картинка для старта: ты у своего шкафчика, по бокам друзья. Цвет, зверёк и вещь
+  // на голове выбираются в раздевалке, здесь только видно, что выбрано
+  function homeArt() {
+    const W = 360, H = 226, a = document.createElement('canvas'), c = a.getContext('2d');
+    a.width = W * 2; a.height = H * 2; a.className = 'gl-scene'; a.setAttribute('aria-hidden', 'true'); c.scale(2, 2);
+    c.fillStyle = '#2f2b45'; c.fillRect(0, 0, W, H);
+    // пол плиткой уходит вниз, у стены плинтус
+    c.fillStyle = '#262a36'; c.fillRect(0, 142, W, H - 142);
+    for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) { c.fillStyle = (i + k) % 2 ? '#30343f' : '#2a2e39'; c.fillRect(i * 40, 146 + k * 34, 39, 33); }
+    // семь шкафчиков, твой посередине
+    const n = COLS.length, lw = 48, x0 = (W - lw * 7) / 2;
+    for (let i = 0; i < 7; i++) {
+      const col = COLS[(opts.col + i - 3 + n) % n][0], x = x0 + i * lw + 2, w = lw - 4, y = 16, h = 126;
+      c.fillStyle = shade(col, -0.45); rrf(c, x, y, w, h, 6);
+      c.fillStyle = shade(col, i === 3 ? -0.08 : -0.24); rrf(c, x + 3, y + 3, w - 6, h - 6, 4);
+      c.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 0; k < 4; k++) rrf(c, x + 11, y + 12 + k * 6, w - 22, 3, 1.5);
+      c.fillStyle = 'rgba(255,255,255,.12)'; rrf(c, x + 5, y + 5, 4, h - 10, 2);
+      c.fillStyle = '#e8e8f0'; c.beginPath(); c.arc(x + w - 11, y + 66, 3.6, 0, 7); c.fill();
+    }
+    c.fillStyle = '#4a4466'; c.fillRect(0, 140, W, 6); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(0, 140, W, 1.5);
+    // тёплый свет над тобой, по краям темнее
+    let g = c.createRadialGradient(W / 2, 84, 20, W / 2, 104, 210);
+    g.addColorStop(0, 'rgba(255,214,150,.2)'); g.addColorStop(0.4, 'rgba(20,12,40,.12)'); g.addColorStop(1, 'rgba(10,6,24,.86)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const put = (x, y, k, ci, kind, dir, hat) => { c.save(); c.translate(x, y); c.scale(k, k); critter(c, 0, 0, ci % n, kind, { dir, t: 1, still: true, hat }); c.restore(); };
+    const kk = KINDS.indexOf(opts.kind);
+    put(84, 146, 1.7, opts.col + 3, KINDS[(kk + 1) % 4], 1, 'none');
+    put(276, 146, 1.7, opts.col + 7, KINDS[(kk + 2) % 4], -1, 'none');
+    put(W / 2, 150, 2.4, opts.col, opts.kind, 1, opts.hat);
+    return a;
+  }
   function scrHome() {
     stopGame(); netClose(); startEl.hidden = false;
-    startEl.innerHTML = `<div><span class="gl-logo">GLITCH</span></div>
-      <p class="gl-sub">Вечер, школа почти пустая. Защитники чинят школьную сеть, а среди них прячутся глитчи: взламывают своих и устраивают сбои. Вычисли их раньше, чем они доберутся до тебя.</p>
-      <div class="gl-me"><span id="gl-ava"></span><div><input id="gl-nickin" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(opts.nick)}" aria-label="Твой ник"><small id="gl-nickhint">Придумай ник. Настоящее имя, фамилию и школу не пиши</small></div><button class="btn" data-gl="reroll">Случайный</button></div>
-      <div class="gl-field">Цвет<div class="gl-cols">${COLS.map((c, i) => `<button class="gl-col${i === opts.col ? ' on' : ''}" style="--c:${c[0]}" data-col="${i}" aria-label="${c[1]}"></button>`).join('')}</div></div>
-      <div class="gl-field">Зверёк${seg('kind', KINDS.map((k, i) => [k, KINDN[i]]), opts.kind)}</div>
+    startEl.innerHTML = `<div class="gl-home"><span class="gl-logo">GLITCH</span>
+      <p class="gl-sub">Среди своих прячется глитч. Вычисли его раньше, чем он доберётся до тебя</p>
+      <div id="gl-scene"></div>
+      <div class="gl-nick"><input id="gl-nickin" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(opts.nick)}" aria-label="Твой ник" aria-describedby="gl-nickhint"><button data-gl="reroll" aria-label="Случайный ник" title="Случайный ник"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.5"/><circle cx="15.3" cy="8.7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="8.7" cy="15.3" r="1.5"/><circle cx="15.3" cy="15.3" r="1.5"/></g></svg></button></div>
+      <small id="gl-nickhint">${NICKHINT}</small>
       <button class="btn btn--main btn--wide" data-gl="solo">Играть с ботами</button>
-      <div class="row gl-row" style="margin-top:10px"><button class="btn" data-gl="host">Создать комнату</button><button class="btn" data-gl="join">Войти по коду</button></div>`;
-    $('#gl-ava').appendChild(avatar(opts.col, opts.kind, { hat: opts.hat }));
+      <div class="row gl-row" style="margin-top:10px"><button class="btn" data-gl="host">Создать комнату</button><button class="btn" data-gl="join">Войти по коду</button></div></div>`;
+    $('#gl-scene').appendChild(homeArt());
   }
   function scrSolo() { enterLobby(); }
   function scrHost(keep) {
@@ -7359,15 +7390,13 @@ function relayJoin(topic, onMsg, onState) {
     const v = fixNick(e.target.value), hn = $('#gl-nickhint'), ok = okNick(v);
     if (ok) { opts.nick = v; saveOpts(); }
     hn.classList.toggle('err', !ok);
-    hn.textContent = ok ? 'Придумай ник. Настоящее имя, фамилию и школу не пиши' : 'Ник: 2-12 букв или цифр, без номеров, контактов и грубых слов';
+    hn.textContent = ok ? NICKHINT : 'Ник: 2-12 букв или цифр, без номеров, контактов и грубых слов';
   });
   startEl.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.col !== undefined) { opts.col = +d.col; saveOpts(); scrHome(); }
-    else if (d.kind) { opts.kind = d.kind; saveOpts(); scrHome(); }
-    else if (d.total) { opts.total = +d.total; saveOpts(); if (NET) { NET.total = Math.max(opts.total, NET.members.size); paintLobby(); } else scrSolo(); }
+    if (d.total) { opts.total = +d.total; saveOpts(); if (NET) { NET.total = Math.max(opts.total, NET.members.size); paintLobby(); } else scrSolo(); }
     else if (d.role) { opts.role = d.role; saveOpts(); scrSolo(); }
-    else if (d.gl === 'reroll') { opts.nick = genNick(); saveOpts(); const ni = $('#gl-nickin'); ni.value = opts.nick; const hn = $('#gl-nickhint'); hn.textContent = 'Придумай ник. Настоящее имя, фамилию и школу не пиши'; hn.classList.remove('err'); }
+    else if (d.gl === 'reroll') { opts.nick = genNick(); saveOpts(); const ni = $('#gl-nickin'); ni.value = opts.nick; const hn = $('#gl-nickhint'); hn.textContent = NICKHINT; hn.classList.remove('err'); }
     else if (d.gl === 'home') scrHome();
     else if (d.gl === 'solo') scrSolo();
     else if (d.gl === 'go') startGame(makeStart([{ id: myId, nick: opts.nick, col: opts.col, kind: opts.kind, hat: opts.hat }], opts.total, 'any'));
